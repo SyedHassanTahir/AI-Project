@@ -1,5 +1,4 @@
-# Online Code Judge Platform (PBL Project)
-
+# Online Code Judge Platform 
 > **Status:** Phase 0 & Phase 1 Implemented — **Stack:** Next.js 15 (App Router, TypeScript) + FastAPI (Python) + PostgreSQL 16 + Redis 7 + Mailpit. Phases 2–8 (Problem Bank, Sandboxed Runner, Solve View, AI Judge) are planned next per [ROADMAP.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/ROADMAP.md).
 
 A containerized, self-hosted online coding judge platform built for the **AI-Driven Software Development** course. Teachers publish coding problems and timed tests, students write and submit solutions in a split-pane browser IDE, a hardened self-hosted sandbox executes code against public and hidden test cases, and an in-product **AI Judge** evaluates code quality, algorithmic complexity, and honesty (such as hard-coding detection) while keeping the teacher in final control.
