@@ -1,0 +1,133 @@
+# Project Memory — Online Code Judge Platform
+
+> **AI & Team Protocol:** Read this file and [DECISIONS.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/DECISIONS.md) at the start of every working session. Update this file whenever a milestone is completed, a schema/API/environment variable changes, a bug or debt item is discovered, or a phase transitions. Never delete historical entries from the Chronological Change Log—append new entries at the top or bottom consistently (newest first below).
+
+---
+
+## 1. Current Project Snapshot
+
+| Field | Current State |
+| --- | --- |
+| **Current Phase** | Phase 0 & Phase 1 Complete — Next: Phase 2 (Problem Bank & Test Cases) |
+| **Team Size** | 2 Students (`Member A` & `Member B` — names/Git handles TBD) |
+| **Confirmed Stack** | **Next.js 15 (App Router, TypeScript, Tailwind) + FastAPI (Python 3.13, SQLAlchemy 2.0, Alembic, Pydantic v2) + PostgreSQL 16** (+ Redis 7 + Mailpit) |
+| **Docker / CI Status** | `docker-compose.yml`, multi-stage non-root Dockerfiles, `.env.example`, `.github/workflows/ci.yml` created *(Docker Desktop not installed on current host; CI & local tests/builds verified)* |
+| **Active Blockers** | Confirm LLM provider (`ADR-005`) and Runner Option A/B (`ADR-003`) before Phase 3/5; upgrade `next@15.3.3` to patched release (CVE-2025-66478) |
+| **Core Docs** | [PRD.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/PRD.md) \| [ROADMAP.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/ROADMAP.md) \| [DECISIONS.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/DECISIONS.md) |
+
+---
+
+## 2. Repository & Architecture Map
+
+### 2.1 Existing Workspace Files
+- `PRD.md` — Complete extracted Product Requirements Document (`RULE-*`, `ROLE-*`, `FR-*`, `NFR-*`, `DEVOPS-*`, `TEST-*`, `DELIV-*`).
+- `ROADMAP.md` — 8-phase execution roadmap with 2-member work splits, exit gates, and risk register.
+- `MEMORY.md` — This living state tracker and chronological change log.
+- `DECISIONS.md` — Architecture & AI Decision Log (`ADR-001` through `ADR-009`).
+- `README.md` — Onboarding, documentation hub, planned Docker Compose quick start, and troubleshooting guide.
+- `CONTRIBUTING.md` — 2-member Git branch/PR workflow and security review checklist.
+- `AGENTS.md` — Operational rules and security invariants for AI coding agents.
+- `docs/ARCHITECTURE.md` — System container topology, sequence diagram, DB schema blueprint, API map, and sandbox spec.
+- `docs/AI_USAGE_LOG.md` — Mandatory Section 7 AI interaction log, failure registry, tool comparison, and prompt evolution tracker.
+- `docs/TEST_CASES.md` — Mandatory Section 6 test case matrix (`TC-001`..`TC-048`, currently `Not Run`).
+- `docs/RESPONSIBLE_AI_AND_SECURITY_REPORT.md` — Mandatory Section 8 report framework (3–5 pages) with threat model and Phase 7 evidence placeholders.
+- `prompts/ai_judge_v1.md` — Versioned AI Judge CLEAR/few-shot prompt template (`ai_judge_v1.0`) with prompt-injection delimiters.
+- `prompts/ai_test_assistant_v1.md` — Versioned AI Test Case Assistant prompt template (`ai_test_assistant_v1.0`, inputs-only).
+
+### 2.2 Workspace Directory Layout
+```text
+.
+├── backend/                # [PHASE 1 DONE] FastAPI API, SQLAlchemy models, Alembic, seeder, pytest (88.48% cov)
+├── worker/                 # [PHASE 3+] Background judge, AI judge, auto-submit, and email workers
+├── runner/                 # [PHASE 3+] Isolated minimal container runner service + language images
+├── frontend/               # [PHASE 1 DONE] Next.js 15 App Router + TypeScript + Tailwind (auth + Admin Console)
+├── prompts/                # [CREATED] ai_judge_v1.md, ai_test_assistant_v1.md
+├── docs/                   # [CREATED] ARCHITECTURE.md, AI_USAGE_LOG.md, TEST_CASES.md, RESPONSIBLE_AI_AND_SECURITY_REPORT.md
+├── .github/workflows/      # [PHASE 0 DONE] ci.yml (backend ruff+pytest, frontend tsc+lint+build, docker builds)
+├── docker-compose.yml      # [PHASE 0 DONE] db, redis, mailpit, backend, frontend
+├── .env.example            # [PHASE 0 DONE]
+├── .gitignore              # [PHASE 0 DONE]
+└── README.md               # [CREATED]
+```
+
+---
+
+## 3. Module & Feature Implementation Tracker
+
+| Domain / Module | PRD Refs | Status | Owner | Key Files | Notes / Blockers |
+| --- | --- | --- | :---: | --- | --- |
+| **Project Governance & Docs** | `RULE-08`, `DELIV-02`, `DELIV-06..07` | Done (Baseline) | Both | `PRD.md`, `ROADMAP.md`, `MEMORY.md`, `DECISIONS.md`, `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `docs/ARCHITECTURE.md` | Updated for confirmed Next.js + FastAPI + PostgreSQL stack. |
+| **Docker Compose & Env Setup** | `RULE-04`, `RULE-09`, `DEVOPS-01..02` | Phase 0 Done | Member A | `docker-compose.yml`, `.env.example`, `.gitignore`, `backend/Dockerfile`, `frontend/Dockerfile` | Multi-stage non-root Dockerfiles created; `web`/`backend`/`frontend` never mount Docker socket. |
+| **Auth, RBAC & Separate Admin Login** | `FR-AUTH-01..05`, `ROLE-*` | Phase 1 Done | Member A / B | `backend/app/services/auth_service.py`, `backend/app/api/routes/auth.py`, `backend/app/core/deps.py`, `frontend/src/app/(login\|register\|verify-email\|forgot-password\|reset-password\|admin/login)` | Argon2id, HttpOnly+CSRF cookies, Redis/in-memory lockout, separate `/admin/login` enforced server-side. |
+| **Admin Panel, Settings & Audit Log** | `ROLE-ADMIN`, `NFR-REL-01..02` | Phase 1 Done | Member A / B | `backend/app/services/admin_service.py`, `backend/app/api/routes/admin.py`, `backend/app/api/routes/health.py`, `frontend/src/app/admin/page.tsx` | User CRUD, CSV bulk student import, platform settings, AuditLog viewer, `/health`, system status. |
+| **Problems, Test Cases & Bank** | `FR-PROB-01..10` | Not Started | Member A / B | — | ≥2 public, ≥8 hidden, 4 comparison modes, ZIP/JSON/CSV import. |
+| **Sandboxed Runner & Worker Queue** | `FR-EXEC-01..09`, `FR-PROB-08` | Not Started | Member A | — | No Docker socket in `web`; reference publish gate. |
+| **Timed Tests & Student Solve View** | `FR-SOLVE-01..07` | Not Started | Member A / B | — | Split Monaco view, server timer, autosave, auto-submit, rate limits. |
+| **Integrity Monitoring** | `FR-INT-01..02` | Not Started | Member B | — | Tab switch, focus loss, paste, fullscreen exit + student notice. |
+| **AI Judge & Test Case Assistant** | `FR-AI-01..09` | Not Started | Member A / B | `prompts/ai_judge_v1.md`, `prompts/ai_test_assistant_v1.md` | Version `v1.0` prompt templates created; service/worker code pending Phase 5. |
+| **Hybrid Scoring, Overrides & Analytics** | `FR-SCORE-01..08` | Not Started | Member A / B | — | Partial/all-or-nothing, disagreement flags, release, CSV export. |
+| **Background Email & Mailpit** | `FR-EMAIL-01..04` | Phase 1 Base Done | Member A / B | `backend/app/services/email.py`, `backend/app/models/email_log.py`, `docker-compose.yml` | Base SMTP + `FakeEmailTransport`, retries, `EmailLog`, and Mailpit service wired for invite/verify/reset; async worker + test/result emails in Phase 3/6. |
+| **Migrations & 2-Mode Seeder** | `DEVOPS-03..05` | Phase 1 Done | Member A | `backend/alembic/versions/0001_phase1_core_tables.py`, `backend/app/seed.py` | Essentials + demo user seed verified idempotent; 10-problem dataset lands in Phase 6. |
+| **Automated Tests, ZAP & Load Sim** | `TEST-01..13` | Phase 1 Passing | Both | `backend/tests/*`, `docs/TEST_CASES.md` | 11/11 Phase 1 backend tests pass (88.48% cov); Phase 2–8 suites pending. |
+| **CI/CD & Course Reports** | `DEVOPS-06..07`, `DELIV-*` | In Progress | Both | `.github/workflows/ci.yml`, `docs/AI_USAGE_LOG.md`, `docs/RESPONSIBLE_AI_AND_SECURITY_REPORT.md` | Base CI workflow created; AI CI step + vulnerability scans + Phase 7 evidence pending. |
+
+---
+
+## 4. Key Architecture & Environment Contracts
+
+- **Database Schema Version:** `0001_phase1_core_tables` (`users`, `user_sessions`, `auth_tokens`, `platform_settings`, `audit_logs`, `email_logs`)
+- **API Base Prefix & Auth Scheme:** `/api/v1/auth/*`, `/api/v1/admin/*` (with dedicated `/api/v1/admin/login`), `/health`; HttpOnly `ocj_session` cookie + `ocj_csrf` / `X-CSRF-Token`
+- **Environment Variables:** Defined in `.env.example` (`APP_ENV`, `DATABASE_URL`, `REDIS_URL`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SMTP_*`, `AI_*`, `RUNNER_URL`, `BACKEND_INTERNAL_URL`)
+- **Prompt Versions Active:** `ai_judge_v1.0`, `ai_test_assistant_v1.0` (drafted in `prompts/`)
+
+---
+
+## 5. Open Questions & Pending Team Confirmations
+
+Before beginning Phase 0/1 implementation, both team members should confirm:
+1. **Team Member Names & Roles:** Assign actual names/GitHub usernames to Member A and Member B.
+2. **Backend/Frontend Stack (`ADR-001`):** Confirm FastAPI + React/TS/Monaco, or choose an alternative (e.g., NestJS/Express, Django, Spring Boot).
+3. **Execution Engine (`ADR-003`):** Confirm Option A (custom hardened Docker runner microservice) vs. Option B (self-hosted Judge0/Piston).
+4. **Supported Languages (`ADR-004`):** Confirm Python 3, C++17, Java 21, and JavaScript (Node.js) (minimum 3 with Python + ≥1 compiled).
+5. **LLM Provider (`ADR-005`):** Confirm primary API provider for live demos (Gemini / OpenAI / Groq / local Ollama), while keeping `MockLLMProvider` for CI/tests.
+6. **Optional AI Hints (`FR-AI-05`):** Confirm whether to include usage-limited student AI hints alongside the two mandatory AI features.
+
+---
+
+## 6. Known Issues & Technical Debt
+
+| ID | Area | Severity | Description | Status |
+| --- | --- | :---: | --- | --- |
+| `DEBT-01` | Frontend Dependencies | High | `npm install` flagged `next@15.3.3` with security advisory CVE-2025-66478; upgrade to patched Next.js 15 release when convenient. | Open |
+| `DEBT-02` | Local Runtime | Info | Docker Desktop is not installed on the current Windows host, so `docker compose up` runtime verification must run on a Docker-enabled host or GitHub Actions CI. | Open |
+
+---
+
+## 7. Chronological Change Log
+
+### `2026-12-18` (Entry #3) — Phase 0 & Phase 1 Implemented & Verified (Next.js + FastAPI + PostgreSQL)
+- **Summary:** Updated governance docs (`DECISIONS.md`, `docs/ARCHITECTURE.md`, `README.md`, `ROADMAP.md`) to lock in Next.js + FastAPI + PostgreSQL, scaffolded Phase 0 (`docker-compose.yml`, `.env.example`, `.gitignore`, `.github/workflows/ci.yml`), and built Phase 1 backend & frontend.
+- **Verification Results Observed:**
+  - Backend: `ruff check app tests` passed; `pytest` **11/11 passed** with **88.48% coverage** (exceeding `≥70%` gate).
+  - Migrations & Seeder: `alembic upgrade head` (`0001_phase1_core_tables`) and `python -m app.seed --mode essentials` verified fail-closed without `ADMIN_PASSWORD` and idempotent across repeated runs on temp SQLite DB.
+  - Frontend: `npx tsc --noEmit`, `npm run lint`, and `npm run build` passed across all 10 app pages.
+- **Bug Caught & Fixed:** `email-validator` rejected `@ocj.local` (`.local` reserved domain) with HTTP 422; migrated defaults/tests/seeders to `@ocj.example.com` and logged as `FAIL-01` in `docs/AI_USAGE_LOG.md`.
+- **Next Step:** Begin Phase 2 (Problem Bank, Public/Hidden Test Cases, 4 Output Comparison Modes, and Bulk Upload).
+
+### `2026-12-18` (Entry #2) — Related Project Docs, Technical Architecture, Prompts & Course Templates Created
+- **Summary:** Created the full suite of supporting project, engineering, prompt, and mandatory course deliverable Markdown documents aligned with `PRD.md` and `DECISIONS.md`.
+- **Files Created:**
+  - `README.md`, `CONTRIBUTING.md`, `AGENTS.md`
+  - `docs/ARCHITECTURE.md` (Mermaid container topology + submission/judging sequence + 15-table DB blueprint + API map + sandbox spec)
+  - `prompts/ai_judge_v1.md`, `prompts/ai_test_assistant_v1.md`
+  - `docs/AI_USAGE_LOG.md`, `docs/TEST_CASES.md` (`TC-001`..`TC-048`), `docs/RESPONSIBLE_AI_AND_SECURITY_REPORT.md`
+- **Next Step:** Confirm pending ADRs in `DECISIONS.md` (Section 5 of `MEMORY.md`) and initialize Phase 0 (`docker-compose.yml`, `.env.example`, `backend/`, `frontend/`, CI workflow).
+
+### `2026-12-18` (Entry #1) — Initial Project Extraction & Governance Setup
+- **Summary:** Extracted all project rules, roles, functional/non-functional requirements, DevOps/seeding rules, testing gates, AI usage logging rules, and report deliverables from the PBL specification.
+- **Files Created:**
+  - `PRD.md` — Structured requirements catalog (`RULE-*`, `ROLE-*`, `FR-*`, `NFR-*`, `DEVOPS-*`, `TEST-*`, `DELIV-*`).
+  - `ROADMAP.md` — 8-phase build plan with 2-person parallel task breakdown and risk register.
+  - `MEMORY.md` — Living project state, module tracker, open confirmations, and change log.
+  - `DECISIONS.md` — Initial AI-proposed Architecture Decision Records (`ADR-001`..`ADR-009`).
+- **Next Step:** Team reviews `DECISIONS.md` and resolves Section 5 open confirmations, then starts Phase 0 scaffolding.

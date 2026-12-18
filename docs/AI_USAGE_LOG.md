@@ -1,0 +1,90 @@
+# AI Usage Log (Mandatory — Section 7)
+
+**Related Documents:** [PRD.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/PRD.md) | [DECISIONS.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/DECISIONS.md) | [RESPONSIBLE_AI_AND_SECURITY_REPORT.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/docs/RESPONSIBLE_AI_AND_SECURITY_REPORT.md)
+
+> **Requirement (`RULE-08`, `DELIV-06`):** Keep this document continuously updated with every significant AI interaction during development. It **must** contain:
+> 1. Running log entries (date, tool, task, prompt, output summary, what was wrong/missing, what you changed).
+> 2. **At least 5 real examples** where AI produced wrong, insecure, or hallucinated code (e.g., sandbox/runner, RBAC, Docker, validation), how you detected it, and how you fixed it.
+> 3. **A comparison of at least 2 AI tools** on the same task, with conclusions.
+> 4. **The evolution of the AI Judge prompt** across versions (`v1` → `v2` → ...), with measured results on sample submissions.
+
+---
+
+## Section A — Running AI Interaction Log
+
+### Entry Template
+```markdown
+### Log #XXX — YYYY-MM-DD
+- **Team Member:** <Name>
+- **AI Tool & Model:** <e.g., Antigravity / Claude / ChatGPT / Copilot>
+- **Task:** <Feature / bug / test / doc>
+- **Prompt Summary:** <Exact prompt or faithful summary>
+- **Output Summary:** <What the AI generated>
+- **What Was Wrong or Missing:** <Bugs, security gaps, hallucinations, missing edge cases, or "None after verification">
+- **What We Changed:** <Exact edits, tests added, or design corrections applied>
+```
+
+---
+
+### Log #002 — 2026-12-18
+- **Team Member:** Team (Phase 0 & Phase 1 Build)
+- **AI Tool & Model:** Antigravity Coding Assistant
+- **Task:** Scaffold Phase 0 infrastructure (`docker-compose.yml`, `.env.example`, `.github/workflows/ci.yml`, multi-stage Dockerfiles) and implement Phase 1 FastAPI backend + Next.js 15 frontend + pytest suite.
+- **Prompt Summary:** Confirm Next.js + FastAPI + PostgreSQL tech stack, update docs, and implement Phase 0 and Phase 1 with tests.
+- **Output Summary:** Built FastAPI auth/RBAC/Admin/CSV/Audit/Email/Seeder backend, Alembic migration `0001_phase1_core_tables`, 11 pytest tests (`88.48%` coverage), and Next.js 15 App Router auth + Admin Console UI (`tsc`, `eslint`, and `next build` passing).
+- **What Was Wrong or Missing:** Initial AI-generated fixtures, seeder defaults, and placeholders used `@ocj.local`, which `email-validator` rejected with HTTP 422 (`special-use or reserved name`); `ruff` also flagged 8 minor formatting/unused-import items and `seed_demo` initially had a hard-coded fallback string.
+- **What We Changed:** Replaced the hard-coded demo fallback with `generate_token(12)` (`RULE-09`), fixed all `ruff` issues, switched all `@ocj.local` addresses to `@ocj.example.com`, and logged the domain validation bug below as `FAIL-01`.
+
+### Log #001 — 2026-12-18
+- **Team Member:** Team (Phase 0 Planning)
+- **AI Tool & Model:** Antigravity Coding Assistant
+- **Task:** Extract full PBL specification into `PRD.md`, `ROADMAP.md`, `MEMORY.md`, `DECISIONS.md`, `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `prompts/*`, and course documentation skeletons.
+- **Prompt Summary:** Read the full PBL specification ("Online Code Judge Platform"), extract every requirement into a PRD, build a phased roadmap, create a living `MEMORY.md` and AI `DECISIONS.md`, and scaffold all related project Markdown files.
+- **Output Summary:** Generated structured requirements with traceability IDs (`RULE-*`, `ROLE-*`, `FR-*`, `NFR-*`, `DEVOPS-*`, `TEST-*`, `DELIV-*`), an 8-phase 2-member roadmap, initial ADRs (`ADR-001`..`ADR-009`), container/DB/API architecture blueprint, initial CLEAR/few-shot prompt templates (`v1.0`), and 48 draft test cases.
+- **What Was Wrong or Missing:** Initial ADRs (`ADR-001`..`ADR-008`) reflect AI-proposed defaults (FastAPI + React + custom runner) and `TC-001`..`TC-048` are pre-implementation drafts; none of the services, migrations, or runtime tests exist yet.
+- **What We Changed:** Marked all proposed ADRs explicitly as `Proposed (Pending Team Confirmation)` in `DECISIONS.md`, documented open stack/provider questions in `MEMORY.md`, and marked every test case in `docs/TEST_CASES.md` as `Not Run` so zero unexecuted results are misrepresented.
+
+---
+
+## Section B — Real AI Errors, Hallucinations & Security Bugs Registry (Minimum 5 Required)
+
+> **Integrity Rule:** Record **only genuine bugs/vulnerabilities** discovered during actual coding, containerization, and testing. Do not invent synthetic entries.
+
+| ID | Date | Area (e.g., Sandbox, RBAC, AI) | AI Tool | What AI Produced Wrong / Insecure / Hallucinated | How We Detected It | How We Fixed It |
+| --- | --- | --- | --- | --- | --- | --- |
+| `FAIL-01` | 2026-12-18 | Email Validation / Seed Defaults | Antigravity Coding Assistant | Used `@ocj.local` special-use domain in test fixtures, config defaults, and `seed_demo`, plus an initial hard-coded fallback string in `seed_demo`. | `pytest` failed 8/11 tests with HTTP `422 Unprocessable Entity` (`email-validator` rejects `.local` domains); code review caught the fallback literal violating `RULE-09`. | Migrated all default/test emails to RFC-valid `@ocj.example.com` and replaced the demo password fallback with `generate_token(12)` so zero hard-coded passwords exist. |
+| `FAIL-02` | *TBD (Phase 1–7)* | *e.g., Hidden Test Isolation / RBAC* | *TBD* | *Pending real implementation encounter* | *Pending* | *Pending* |
+| `FAIL-03` | *TBD (Phase 1–7)* | *e.g., Docker Compose / Permissions* | *TBD* | *Pending real implementation encounter* | *Pending* | *Pending* |
+| `FAIL-04` | *TBD (Phase 1–7)* | *e.g., AI JSON / Prompt Injection* | *TBD* | *Pending real implementation encounter* | *Pending* | *Pending* |
+| `FAIL-05` | *TBD (Phase 1–7)* | *e.g., Concurrency / Scoring / Tests* | *TBD* | *Pending real implementation encounter* | *Pending* | *Pending* |
+
+*(Expand each `FAIL-0X` above into a short narrative subsection below as each real issue occurs, linking the commit/PR that fixed it.)*
+
+---
+
+## Section C — Comparison of ≥ 2 AI Tools on the Same Task
+
+> **Plan:** During Phase 2 or Phase 3, run the exact same prompt on **at least two AI tools** (for example, Tool 1 vs. Tool 2 implementing the Sandboxed Container Runner or Output Comparison Engine) and record objective findings below.
+
+- **Selected Benchmark Task:** *TBD (e.g., Implement `runner` container execution wrapper with TLE/MLE/OLE/PID limits)*
+- **Prompt Used:** *TBD*
+
+| Criterion | AI Tool A (`TBD`) | AI Tool B (`TBD`) |
+| --- | --- | --- |
+| **Functional Correctness (First Pass)** | *TBD* | *TBD* |
+| **Security & Sandbox Adherence** | *TBD* | *TBD* |
+| **Edge-Case Handling** | *TBD* | *TBD* |
+| **Hallucinated APIs / Flags** | *TBD* | *TBD* |
+| **Human Rework Required** | *TBD* | *TBD* |
+
+- **Conclusions:** *TBD after experiment.*
+
+---
+
+## Section D — AI Judge Prompt Evolution Tracker
+
+| Version | File | Key Changes Made | Sample Submissions Tested | Observed Accuracy / Issues |
+| --- | --- | --- | --- | --- |
+| `ai_judge_v1.0` | [ai_judge_v1.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/prompts/ai_judge_v1.md) | Initial CLEAR + Role + 3 Few-Shot examples + `<<<UNTRUSTED_STUDENT_CODE_*>>>` delimiters + strict JSON schema | *Pending Phase 5 evaluation* | *Pending Phase 5 evaluation* |
+| `ai_judge_v2.0` | *TBD (Phase 5)* | *Refine calibration on edge cases, brute-force vs optimal detection, or language bias observed in v1.0* | *TBD* | *TBD* |
+| `ai_judge_v3.0` | *TBD (Phase 5/7)* | *Final hardened prompt after prompt-injection & fairness benchmarks* | *TBD* | *TBD* |
