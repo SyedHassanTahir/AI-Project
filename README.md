@@ -47,7 +47,7 @@ A containerized, self-hosted online coding judge platform built for the **AI-Dri
 ## 4. Quick Start (`RULE-04`, `DEVOPS-02..05`)
 
 ### 4.1 Environment Configuration
-1. Copy `.env.example` to `.env` (never commit `.env` or real secrets):
+1. Copy `.env.example` to `.env` (never commit `.env` or Real Secrets):
    ```bash
    cp .env.example .env
    ```
