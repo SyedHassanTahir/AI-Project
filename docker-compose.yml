@@ -45,11 +45,13 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://ocj:ocj_dev_password@db:5432/ocj}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ocj}:${POSTGRES_PASSWORD:-ocj_dev_password}@db:5432/${POSTGRES_DB:-ocj}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       SMTP_HOST: ${SMTP_HOST:-mailpit}
       SMTP_PORT: ${SMTP_PORT:-1025}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      # Phase 3 will add the `runner` service and set RUNNER_URL=http://runner:9000
+      RUNNER_URL: ""
     ports:
       - "8000:8000"
     depends_on:
@@ -66,10 +68,10 @@ services:
           "CMD",
           "python",
           "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=8)"
         ]
       interval: 10s
-      timeout: 5s
+      timeout: 10s
       retries: 5
       start_period: 10s
 

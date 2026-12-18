@@ -57,7 +57,16 @@ A containerized, self-hosted online coding judge platform built for the **AI-Dri
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` (defaults to `mailpit` in dev)
    - `AI_PROVIDER` (`mock`, `gemini`, `openai`, `groq`, or `ollama`) and provider API key if using a live LLM
 
-### 4.2 Start the Platform
+### 4.2 One-Line Start (Windows PowerShell)
+Run the whole platform (auto-starts Docker Desktop if installed, runs `docker compose up --build -d`, migrates, and seeds; falls back to local FastAPI + Next.js if Docker Engine is unavailable):
+```powershell
+.\start.ps1          # Essentials mode (Docker + local fallback)
+.\start.ps1 -Demo    # Demo accounts seeder
+.\start.ps1 -Local   # Force local SQLite + FastAPI + Next.js without Docker
+.\start.ps1 -Stop    # Stop all running services
+```
+
+### 4.3 Start the Platform Manually (Docker Compose)
 ```bash
 docker compose up --build
 ```

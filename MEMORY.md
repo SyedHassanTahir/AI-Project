@@ -11,7 +11,7 @@
 | **Current Phase** | Phase 0 & Phase 1 Complete — Next: Phase 2 (Problem Bank & Test Cases) |
 | **Team Size** | 2 Students (`Member A` & `Member B` — names/Git handles TBD) |
 | **Confirmed Stack** | **Next.js 15 (App Router, TypeScript, Tailwind) + FastAPI (Python 3.13, SQLAlchemy 2.0, Alembic, Pydantic v2) + PostgreSQL 16** (+ Redis 7 + Mailpit) |
-| **Docker / CI Status** | `docker-compose.yml`, multi-stage non-root Dockerfiles, `.env.example`, `.github/workflows/ci.yml` created *(Docker Desktop not installed on current host; CI & local tests/builds verified)* |
+| **Docker / CI Status** | Full 5-container Docker Compose stack (`db`, `redis`, `mailpit`, `backend`, `frontend`) verified running & healthy via `.\start.ps1`; PostgreSQL migrated & seeded |
 | **Active Blockers** | Confirm LLM provider (`ADR-005`) and Runner Option A/B (`ADR-003`) before Phase 3/5; upgrade `next@15.3.3` to patched release (CVE-2025-66478) |
 | **Core Docs** | [PRD.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/PRD.md) \| [ROADMAP.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/ROADMAP.md) \| [DECISIONS.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/DECISIONS.md) |
 
@@ -99,11 +99,19 @@ Before beginning Phase 0/1 implementation, both team members should confirm:
 | ID | Area | Severity | Description | Status |
 | --- | --- | :---: | --- | --- |
 | `DEBT-01` | Frontend Dependencies | High | `npm install` flagged `next@15.3.3` with security advisory CVE-2025-66478; upgrade to patched Next.js 15 release when convenient. | Open |
-| `DEBT-02` | Local Runtime | Info | Docker Desktop is not installed on the current Windows host, so `docker compose up` runtime verification must run on a Docker-enabled host or GitHub Actions CI. | Open |
+| `DEBT-02` | Local Runtime | Info | Full Docker Compose stack (`postgres`, `redis`, `mailpit`, `backend`, `frontend`) verified running and healthy via `.\start.ps1`. | Resolved |
 
 ---
 
 ## 7. Chronological Change Log
+
+### `2026-12-18` (Entry #5) — Full Docker Compose Stack Verified Live (`db`, `redis`, `mailpit`, `backend`, `frontend`)
+- **Summary:** Fixed two real Docker Compose issues surfaced during live `.\start.ps1` verification (`FAIL-02` in `docs/AI_USAGE_LOG.md`): removed unresolvable Phase 3 `runner` DNS lookup delay from `backend` healthcheck (`RUNNER_URL: ""` + `httpx.Timeout(1.0, connect=0.5)` + `10s` healthcheck timeout) and derived `backend` `DATABASE_URL` directly from `POSTGRES_USER`/`POSTGRES_PASSWORD`/`POSTGRES_DB`.
+- **Verified Live:** All 5 Docker containers (`db`, `redis`, `mailpit`, `backend`, `frontend`) reported `healthy`, Alembic migrated PostgreSQL 16 (`0001_phase1_core_tables`), essentials seed succeeded, and `:3000`, `:8000/health`, and `:8025` (Mailpit) all responded `OK=True`.
+
+### `2026-12-18` (Entry #4) — Added One-Line PowerShell Launcher (`start.ps1`)
+- **Summary:** Created `start.ps1` supporting single-command startup (`.\start.ps1`, `-Demo`, `-Local`, `-Stop`) that auto-launches Docker Desktop + `docker compose up --build -d` + migrations + seeder, with automatic fallback to local FastAPI + Next.js dev servers if Docker Engine cannot start.
+- **Files Created/Updated:** `start.ps1`, `.gitignore`, `README.md`, `MEMORY.md`.
 
 ### `2026-12-18` (Entry #3) — Phase 0 & Phase 1 Implemented & Verified (Next.js + FastAPI + PostgreSQL)
 - **Summary:** Updated governance docs (`DECISIONS.md`, `docs/ARCHITECTURE.md`, `README.md`, `ROADMAP.md`) to lock in Next.js + FastAPI + PostgreSQL, scaffolded Phase 0 (`docker-compose.yml`, `.env.example`, `.gitignore`, `.github/workflows/ci.yml`), and built Phase 1 backend & frontend.

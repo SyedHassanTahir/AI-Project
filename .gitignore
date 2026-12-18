@@ -24,6 +24,7 @@ frontend/.next/
 frontend/out/
 frontend/coverage/
 npm-debug.log*
+.local_*.log
 
 # OS / Editors
 .DS_Store

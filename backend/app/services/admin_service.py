@@ -357,7 +357,10 @@ def probe_system_health(db: Session, settings: Settings) -> dict[str, ComponentH
         components["runner"] = ComponentHealth(status="not_configured")
     else:
         try:
-            resp = httpx.get(f"{settings.runner_url.rstrip('/')}/health", timeout=1.5)
+            resp = httpx.get(
+                f"{settings.runner_url.rstrip('/')}/health",
+                timeout=httpx.Timeout(1.0, connect=0.5),
+            )
             if resp.status_code == 200:
                 components["runner"] = ComponentHealth(status="healthy")
             else:
