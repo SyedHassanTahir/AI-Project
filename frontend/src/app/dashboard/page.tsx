@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Navbar } from "@/components/Navbar";
@@ -51,15 +52,18 @@ export default function DashboardPage() {
         <div className="mt-6 grid gap-5 md:grid-cols-2">
           {user.role === "teacher" ? (
             <>
-              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Problem Bank &amp; Test Cases (Phase 2)
+              <Link
+                href="/teacher/problems"
+                className="block rounded-xl border border-indigo-200 bg-white p-6 shadow-sm transition hover:border-indigo-400"
+              >
+                <h2 className="text-base font-semibold text-indigo-700">
+                  Problem Bank &amp; Test Cases &rarr;
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">
-                  Author coding problems, starter code, public examples, hidden test suites, and
-                  run reference-solution validation before publishing.
+                  Author coding problems, starter code, public examples, hidden test suites, bulk
+                  ZIP/JSON/CSV uploads, and comparison modes.
                 </p>
-              </div>
+              </Link>
               <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h2 className="text-base font-semibold text-slate-900">
                   Timed Tests, Grading &amp; AI Review (Phase 4–5)

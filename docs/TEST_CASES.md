@@ -11,8 +11,8 @@
 
 | Category | PRD Refs | Planned Cases | Passed | Failed | Not Run |
 | --- | --- | :---: | :---: | :---: | :---: |
-| Unit Tests | `TEST-01` | 8 | 0 | 0 | 8 |
-| Integration, Auth & RBAC | `TEST-02` | 6 | 4 | 0 | 2 |
+| Unit Tests | `TEST-01` | 8 | 4 | 0 | 4 |
+| Integration, Auth & RBAC | `TEST-02` | 6 | 5 | 0 | 1 |
 | Hidden Test Case Leak Sweep | `TEST-03` | 2 | 0 | 0 | 2 |
 | Execution Engine Matrix (Languages × Verdicts) | `TEST-04` | 7 | 0 | 0 | 7 |
 | Malicious Submission Containment | `TEST-05` | 8 | 0 | 0 | 8 |
@@ -22,7 +22,7 @@
 | Security & OWASP ZAP | `TEST-09` | 3 | 0 | 0 | 3 |
 | Load Simulation (10 / 50 / 100 VUs) | `TEST-10` | 2 | 0 | 0 | 2 |
 | Database Seed & Coverage Gate | `TEST-11`, `TEST-12` | 2 | 0 | 0 | 2 |
-| **Total** | `TEST-01`..`TEST-13` | **48** | **5** | **0** | **43** |
+| **Total** | `TEST-01`..`TEST-13` | **48** | **10** | **0** | **38** |
 
 ---
 
@@ -30,10 +30,10 @@
 
 | ID | Category | Requirement Covered | Steps | Expected Result | Actual Result | Pass/Fail | AI-Generated | Human Corrections |
 | --- | --- | --- | --- | --- | --- | :---: | --- | --- |
-| `TC-001` | Unit | `FR-PROB-05`, `TEST-01` | Compare outputs using `exact` mode with trailing spaces and `\r\n` vs `\n`. | Trailing spaces fail; `\r\n` normalization behaves per spec. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
-| `TC-002` | Unit | `FR-PROB-05`, `TEST-01` | Compare outputs using `ignore_trailing_whitespace` (default) with trailing spaces/newlines. | Matches accurately while preserving internal whitespace differences. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
-| `TC-003` | Unit | `FR-PROB-05`, `TEST-01` | Compare outputs using `token` mode with mixed spaces/tabs/newlines. | Passes when token sequences match; fails on extra/missing tokens. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
-| `TC-004` | Unit | `FR-PROB-05`, `TEST-01` | Compare floating-point outputs within and outside `epsilon` (plus `NaN`/`Inf`). | Passes within tolerance; rejects out-of-tolerance or `NaN`. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
+| `TC-001` | Unit | `FR-PROB-05`, `TEST-01` | Compare outputs using `exact` mode with trailing spaces and `\r\n` vs `\n`. | Trailing spaces fail; `\r\n` normalization behaves per spec. | Verified in `tests/test_comparator.py` (`test_exact_mode`). | Pass | Yes (Drafted from PRD) | None |
+| `TC-002` | Unit | `FR-PROB-05`, `TEST-01` | Compare outputs using `ignore_trailing_whitespace` (default) with trailing spaces/newlines. | Matches accurately while preserving internal whitespace differences. | Verified in `tests/test_comparator.py` (`test_ignore_trailing_whitespace_mode`). | Pass | Yes (Drafted from PRD) | None |
+| `TC-003` | Unit | `FR-PROB-05`, `TEST-01` | Compare outputs using `token` mode with mixed spaces/tabs/newlines. | Passes when token sequences match; fails on extra/missing tokens. | Verified in `tests/test_comparator.py` (`test_token_mode`). | Pass | Yes (Drafted from PRD) | None |
+| `TC-004` | Unit | `FR-PROB-05`, `TEST-01` | Compare floating-point outputs within and outside `epsilon` (plus `NaN`/`Inf`). | Passes within tolerance; rejects out-of-tolerance or `NaN`. | Verified in `tests/test_comparator.py` (`test_float_tolerance_mode`). | Pass | Yes (Drafted from PRD) | None |
 | `TC-005` | Unit | `FR-EXEC-03`, `TEST-01` | Feed runner exit codes, OOM flag, timeout flag, and output overflow to verdict mapper. | Maps deterministically to all 8 verdicts (`AC`..`IE`) with correct precedence. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
 | `TC-006` | Unit | `FR-SCORE-01..03`, `TEST-01` | Compute scores across `partial` vs `all_or_nothing`, `best` vs `last`, penalties, and hybrid weights (`80/20`, `100/0`). | Exact score matches formula; minimum score floored at `0`. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
 | `TC-007` | Unit | `FR-SOLVE-02`, `TEST-01` | Calculate remaining test time from server UTC clock vs `opens_at`, `closes_at`, and `duration`. | Accurate remaining seconds; expired state triggers cleanly. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
@@ -41,10 +41,10 @@
 | `TC-009` | Integration | `FR-AUTH-01..03`, `TEST-02` | Register student, verify via email token, log in, request password reset, reset password, log in with new password. | Old session invalidated; new password works; unverified login blocked. | Verified in `tests/test_auth_and_lockout.py` (`test_register_verify_and_login_flow`, `test_password_reset_revokes_existing_sessions`). | Pass | Yes (Drafted from PRD) | Replaced `@ocj.local` with `@ocj.example.com` after `email-validator` 422 check. |
 | `TC-010` | Integration | `FR-AUTH-05`, `ROLE-ADMIN`, `TEST-02` | Attempt Admin login on normal login page and Teacher/Student login on `/admin/login`. | Both cross-portal attempts rejected; Admin succeeds only on `/admin/login`. | Verified in `tests/test_auth_and_lockout.py` (`test_separate_admin_portal_enforcement`). | Pass | Yes (Drafted from PRD) | None |
 | `TC-011` | Integration | `FR-AUTH-05`, `TEST-02` | Submit repeated wrong passwords past threshold on login endpoint. | Triggers rate limit / lockout (`429`) and records `AuditLog` entry. | Verified in `tests/test_auth_and_lockout.py` (`test_login_lockout_after_repeated_failures`). | Pass | Yes (Drafted from PRD) | None |
-| `TC-012` | Integration | `ROLE-*`, `TEST-02` | Call Admin and Teacher endpoints using a Student session cookie. | Every privileged endpoint returns `403 Forbidden`. | Verified for Admin routes in `tests/test_rbac_and_admin.py` (`test_non_admin_blocked_from_all_admin_routes`); Teacher routes pending Phase 2. | Pass | Yes (Drafted from PRD) | Scoped to Phase 1 Admin routes; extend for Teacher routes in Phase 2. |
+| `TC-012` | Integration | `ROLE-*`, `TEST-02` | Call Admin and Teacher endpoints using a Student session cookie. | Every privileged endpoint returns `403 Forbidden`. | Verified for Admin routes (`test_non_admin_blocked_from_all_admin_routes`) and staff Problem Bank routes (`test_student_blocked_from_staff_problem_routes`). | Pass | Yes (Drafted from PRD) | Extend for Phase 4 Test/Teacher routes. |
 | `TC-013` | Integration | `NFR-SEC-01`, `TEST-02` | Student A requests Student B's submission ID, draft, or result endpoint (IDOR test). | Returns `403` or `404`; zero data returned. | Pending Phase 4 submission routes | Not Run | Yes (Drafted from PRD) | Pending team review |
-| `TC-014` | Integration | `ROLE-ADMIN`, `FR-PROB-07`, `TEST-02` | Admin bulk-imports students via CSV; Teacher bulk-uploads test cases via ZIP/JSON/CSV. | Valid rows imported; malformed rows rejected with clear line errors. | Admin CSV import passed (`test_admin_bulk_csv_import`: 2 created, 2 skipped); Teacher test-case upload pending Phase 2. | Not Run | Yes (Drafted from PRD) | Split verification across Phase 1 & Phase 2. |
-| `TC-015` | Hidden Leak | `FR-PROB-03`, `TEST-03` | Crawl every student-accessible API endpoint (`problems`, `run`, `submit`, `submissions/{id}`, `results`) with canary hidden strings. | Zero hidden `input_data` or `expected_output` substrings appear anywhere. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
+| `TC-014` | Integration | `ROLE-ADMIN`, `FR-PROB-07`, `TEST-02` | Admin bulk-imports students via CSV; Teacher bulk-uploads test cases via ZIP/JSON/CSV. | Valid rows imported; malformed rows rejected with clear line errors. | Verified: Admin CSV import (`test_admin_bulk_csv_import`) + Teacher JSON/CSV/ZIP + zip-slip traversal rejection (`test_bulk_upload_json_csv_zip_and_path_traversal_guard`). | Pass | Yes (Drafted from PRD) | None |
+| `TC-015` | Hidden Leak | `FR-PROB-03`, `TEST-03` | Crawl every student-accessible API endpoint (`problems`, `run`, `submit`, `submissions/{id}`, `results`) with canary hidden strings. | Zero hidden `input_data` or `expected_output` substrings appear anywhere. | Problem catalog/detail verified in Phase 2 (`test_hidden_test_cases_never_leak_to_student_endpoints`); run/submit/results crawl pending Phase 4. | Not Run | Yes (Drafted from PRD) | Full sweep completes in Phase 7. |
 | `TC-016` | Hidden Leak | `FR-SOLVE-04`, `TEST-03` | Submit failing code against hidden tests; inspect HTML source, JS bundle, API JSON, and `stderr`. | Failed hidden case shows only failure + verdict; zero canary strings present. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
 | `TC-017` | Execution | `FR-EXEC-01..03`, `TEST-04` | Run valid solution in Python, C++, Java, and JS. | All 4 return `Accepted` (`AC`) within limits. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
 | `TC-018` | Execution | `FR-EXEC-03`, `TEST-04` | Run wrong-output solution in all 4 supported languages. | All 4 return `Wrong Answer` (`WA`). | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |

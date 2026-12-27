@@ -39,6 +39,14 @@ export function Navbar({ user }: NavbarProps) {
                 {user.role === "admin" && <ShieldCheck className="h-3.5 w-3.5" />}
                 {user.role}
               </span>
+              {(user.role === "teacher" || user.role === "admin") && (
+                <Link
+                  href="/teacher/problems"
+                  className="font-medium text-slate-700 hover:text-indigo-600"
+                >
+                  Problem Bank
+                </Link>
+              )}
               <Link
                 href={user.role === "admin" ? "/admin" : "/dashboard"}
                 className="font-medium text-slate-700 hover:text-indigo-600"

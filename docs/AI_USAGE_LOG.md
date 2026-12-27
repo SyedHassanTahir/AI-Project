@@ -26,6 +26,15 @@
 
 ---
 
+### Log #003 — 2026-12-27
+- **Team Member:** Team (Phase 2 Build)
+- **AI Tool & Model:** Antigravity Coding Assistant
+- **Task:** Implement Phase 2 Problem Bank, `ProblemStarterCode`, `TestCase`, Alembic migration `0002_phase2_problems_and_tests`, 4-mode output comparator, safe JSON/CSV/ZIP bulk upload, strict student DTO isolation, and Next.js Teacher Problem Bank Studio.
+- **Prompt Summary:** Start Phase 2 implementing reusable problem authoring, public/hidden test case management, comparison modes, bulk upload, and tests.
+- **Output Summary:** Added backend models, migration `0002`, comparator, schemas, service, routes, 8 new pytest tests (`19/19` total passing, `88.10%` coverage), and Next.js `/teacher/problems` + `/teacher/problems/[id]` pages (`tsc`, `eslint`, `next build` green).
+- **What Was Wrong or Missing:** `get_problem_staff` returned a stale SQLAlchemy identity-map `Problem` object after `PATCH` updated `starter_codes` (because `expire_on_commit=False`), causing `len(patched.json()["starter_codes"]) == 2` to fail with `1`. Also 8 minor `ruff` `E501` line-length wraps.
+- **What We Changed:** Added `.execution_options(populate_existing=True)` in `get_problem_staff` (logged as `FAIL-03`), wrapped long lines for `ruff`, and re-verified `19/19` pytest + Alembic `0002` + Next.js production build.
+
 ### Log #002 — 2026-12-18
 - **Team Member:** Team (Phase 0 & Phase 1 Build)
 - **AI Tool & Model:** Antigravity Coding Assistant
@@ -54,7 +63,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `FAIL-01` | 2026-12-18 | Email Validation / Seed Defaults | Antigravity Coding Assistant | Used `@ocj.local` special-use domain in test fixtures, config defaults, and `seed_demo`, plus an initial hard-coded fallback string in `seed_demo`. | `pytest` failed 8/11 tests with HTTP `422 Unprocessable Entity` (`email-validator` rejects `.local` domains); code review caught the fallback literal violating `RULE-09`. | Migrated all default/test emails to RFC-valid `@ocj.example.com` and replaced the demo password fallback with `generate_token(12)` so zero hard-coded passwords exist. |
 | `FAIL-02` | 2026-12-18 | Docker Compose / Healthcheck & DB Config | Antigravity Coding Assistant | (1) `/health` probed unconfigured Phase 3 `RUNNER_URL=http://runner:9000` with 1.5s timeout, causing ~4.1s DNS failure that timed out the 3s Docker healthcheck; (2) `docker-compose.yml` passed `DATABASE_URL` separately from `POSTGRES_PASSWORD`, causing `FATAL: password authentication failed` when `.env` values drifted. | Live `docker compose up --build -d` failed with unhealthy `backend`; `docker inspect` + `docker exec ... /health` showed `TimeoutError` then `503 password authentication failed`. | Set `RUNNER_URL: ""` in `docker-compose.yml` until Phase 3 + tightened `httpx.Timeout(1.0, connect=0.5)` + increased healthcheck timeout to `10s`; derived `DATABASE_URL` directly from `${POSTGRES_USER}`, `${POSTGRES_PASSWORD}`, `${POSTGRES_DB}` in `docker-compose.yml`. Re-ran `.\start.ps1` and verified all 5 containers healthy. |
-| `FAIL-03` | *TBD (Phase 1–7)* | *e.g., Docker Compose / Permissions* | *TBD* | *Pending real implementation encounter* | *Pending* | *Pending* |
+| `FAIL-03` | 2026-12-27 | ORM Session / SQLAlchemy Identity Map | Antigravity Coding Assistant | `get_problem_staff()` queried `Problem` with `selectinload(starter_codes)` inside the same session where `expire_on_commit=False`, returning the stale cached `starter_codes` list after `PATCH` inserted a new language template. | `pytest` failed `test_teacher_problem_crud_limits_clone_and_publish_gate` (`assert 1 == 2` on `starter_codes`). | Added `.execution_options(populate_existing=True)` to `get_problem_staff()` so fresh collections are always loaded from DB after mutations. |
 | `FAIL-04` | *TBD (Phase 1–7)* | *e.g., AI JSON / Prompt Injection* | *TBD* | *Pending real implementation encounter* | *Pending* | *Pending* |
 | `FAIL-05` | *TBD (Phase 1–7)* | *e.g., Concurrency / Scoring / Tests* | *TBD* | *Pending real implementation encounter* | *Pending* | *Pending* |
 

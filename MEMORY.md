@@ -8,8 +8,8 @@
 
 | Field | Current State |
 | --- | --- |
-| **Current Phase** | Phase 0 & Phase 1 Complete — Next: Phase 2 (Problem Bank & Test Cases) |
-| **Team Size** | 2 Students (`Member A` & `Member B` — names/Git handles TBD) |
+| **Current Phase** | Phase 0, 1 & 2 Complete — Next: Phase 3 (Sandboxed Runner & Worker Pipeline) |
+| **Team Size** | 2 Students: **Syed Hassan Tahir** (`Member A`) & **Ibrahim Wasim** (`Member B`) |
 | **Confirmed Stack** | **Next.js 15 (App Router, TypeScript, Tailwind) + FastAPI (Python 3.13, SQLAlchemy 2.0, Alembic, Pydantic v2) + PostgreSQL 16** (+ Redis 7 + Mailpit) |
 | **Docker / CI Status** | Full 5-container Docker Compose stack (`db`, `redis`, `mailpit`, `backend`, `frontend`) verified running & healthy via `.\start.ps1`; PostgreSQL migrated & seeded |
 | **Active Blockers** | Confirm LLM provider (`ADR-005`) and Runner Option A/B (`ADR-003`) before Phase 3/5; upgrade `next@15.3.3` to patched release (CVE-2025-66478) |
@@ -22,6 +22,7 @@
 ### 2.1 Existing Workspace Files
 - `PRD.md` — Complete extracted Product Requirements Document (`RULE-*`, `ROLE-*`, `FR-*`, `NFR-*`, `DEVOPS-*`, `TEST-*`, `DELIV-*`).
 - `ROADMAP.md` — 8-phase execution roadmap with 2-member work splits, exit gates, and risk register.
+- `TEAM_DIVISION.md` — Explicit phase-by-phase, demo, report, and problem-bank split between Syed Hassan Tahir & Ibrahim Wasim.
 - `MEMORY.md` — This living state tracker and chronological change log.
 - `DECISIONS.md` — Architecture & AI Decision Log (`ADR-001` through `ADR-009`).
 - `README.md` — Onboarding, documentation hub, planned Docker Compose quick start, and troubleshooting guide.
@@ -60,7 +61,7 @@
 | **Docker Compose & Env Setup** | `RULE-04`, `RULE-09`, `DEVOPS-01..02` | Phase 0 Done | Member A | `docker-compose.yml`, `.env.example`, `.gitignore`, `backend/Dockerfile`, `frontend/Dockerfile` | Multi-stage non-root Dockerfiles created; `web`/`backend`/`frontend` never mount Docker socket. |
 | **Auth, RBAC & Separate Admin Login** | `FR-AUTH-01..05`, `ROLE-*` | Phase 1 Done | Member A / B | `backend/app/services/auth_service.py`, `backend/app/api/routes/auth.py`, `backend/app/core/deps.py`, `frontend/src/app/(login\|register\|verify-email\|forgot-password\|reset-password\|admin/login)` | Argon2id, HttpOnly+CSRF cookies, Redis/in-memory lockout, separate `/admin/login` enforced server-side. |
 | **Admin Panel, Settings & Audit Log** | `ROLE-ADMIN`, `NFR-REL-01..02` | Phase 1 Done | Member A / B | `backend/app/services/admin_service.py`, `backend/app/api/routes/admin.py`, `backend/app/api/routes/health.py`, `frontend/src/app/admin/page.tsx` | User CRUD, CSV bulk student import, platform settings, AuditLog viewer, `/health`, system status. |
-| **Problems, Test Cases & Bank** | `FR-PROB-01..10` | Not Started | Member A / B | — | ≥2 public, ≥8 hidden, 4 comparison modes, ZIP/JSON/CSV import. |
+| **Problems, Test Cases & Bank** | `FR-PROB-01..10` | Phase 2 Done | Syed / Ibrahim | `backend/app/models/problem.py`, `backend/alembic/versions/0002_phase2_problems_and_tests.py`, `backend/app/services/comparator.py`, `backend/app/services/problem_service.py`, `backend/app/api/routes/problems.py`, `frontend/src/app/teacher/problems/` | CRUD, Admin caps, 4 comparison modes, safe JSON/CSV/ZIP bulk upload, strict student DTO isolation, publish readiness & `FR-PROB-08` `409` gate. |
 | **Sandboxed Runner & Worker Queue** | `FR-EXEC-01..09`, `FR-PROB-08` | Not Started | Member A | — | No Docker socket in `web`; reference publish gate. |
 | **Timed Tests & Student Solve View** | `FR-SOLVE-01..07` | Not Started | Member A / B | — | Split Monaco view, server timer, autosave, auto-submit, rate limits. |
 | **Integrity Monitoring** | `FR-INT-01..02` | Not Started | Member B | — | Tab switch, focus loss, paste, fullscreen exit + student notice. |
@@ -68,15 +69,15 @@
 | **Hybrid Scoring, Overrides & Analytics** | `FR-SCORE-01..08` | Not Started | Member A / B | — | Partial/all-or-nothing, disagreement flags, release, CSV export. |
 | **Background Email & Mailpit** | `FR-EMAIL-01..04` | Phase 1 Base Done | Member A / B | `backend/app/services/email.py`, `backend/app/models/email_log.py`, `docker-compose.yml` | Base SMTP + `FakeEmailTransport`, retries, `EmailLog`, and Mailpit service wired for invite/verify/reset; async worker + test/result emails in Phase 3/6. |
 | **Migrations & 2-Mode Seeder** | `DEVOPS-03..05` | Phase 1 Done | Member A | `backend/alembic/versions/0001_phase1_core_tables.py`, `backend/app/seed.py` | Essentials + demo user seed verified idempotent; 10-problem dataset lands in Phase 6. |
-| **Automated Tests, ZAP & Load Sim** | `TEST-01..13` | Phase 1 Passing | Both | `backend/tests/*`, `docs/TEST_CASES.md` | 11/11 Phase 1 backend tests pass (88.48% cov); Phase 2–8 suites pending. |
+| **Automated Tests, ZAP & Load Sim** | `TEST-01..13` | Phase 2 Passing | Both | `backend/tests/*`, `docs/TEST_CASES.md` | 19/19 backend tests pass (88.10% cov); Phase 3–8 suites pending. |
 | **CI/CD & Course Reports** | `DEVOPS-06..07`, `DELIV-*` | In Progress | Both | `.github/workflows/ci.yml`, `docs/AI_USAGE_LOG.md`, `docs/RESPONSIBLE_AI_AND_SECURITY_REPORT.md` | Base CI workflow created; AI CI step + vulnerability scans + Phase 7 evidence pending. |
 
 ---
 
 ## 4. Key Architecture & Environment Contracts
 
-- **Database Schema Version:** `0001_phase1_core_tables` (`users`, `user_sessions`, `auth_tokens`, `platform_settings`, `audit_logs`, `email_logs`)
-- **API Base Prefix & Auth Scheme:** `/api/v1/auth/*`, `/api/v1/admin/*` (with dedicated `/api/v1/admin/login`), `/health`; HttpOnly `ocj_session` cookie + `ocj_csrf` / `X-CSRF-Token`
+- **Database Schema Version:** `0002_phase2_problems_and_tests` (`users`, `user_sessions`, `auth_tokens`, `platform_settings`, `audit_logs`, `email_logs`, `problems`, `problem_starter_codes`, `test_cases`)
+- **API Base Prefix & Auth Scheme:** `/api/v1/auth/*`, `/api/v1/admin/*` (with dedicated `/api/v1/admin/login`), `/api/v1/problems/*` (staff + student-safe `/student/*`), `/health`; HttpOnly `ocj_session` cookie + `ocj_csrf` / `X-CSRF-Token`
 - **Environment Variables:** Defined in `.env.example` (`APP_ENV`, `DATABASE_URL`, `REDIS_URL`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SMTP_*`, `AI_*`, `RUNNER_URL`, `BACKEND_INTERNAL_URL`)
 - **Prompt Versions Active:** `ai_judge_v1.0`, `ai_test_assistant_v1.0` (drafted in `prompts/`)
 
@@ -85,8 +86,8 @@
 ## 5. Open Questions & Pending Team Confirmations
 
 Before beginning Phase 0/1 implementation, both team members should confirm:
-1. **Team Member Names & Roles:** Assign actual names/GitHub usernames to Member A and Member B.
-2. **Backend/Frontend Stack (`ADR-001`):** Confirm FastAPI + React/TS/Monaco, or choose an alternative (e.g., NestJS/Express, Django, Spring Boot).
+1. **Team Member Names & Roles:** **Assigned** — `Member A`: **Syed Hassan Tahir**; `Member B`: **Ibrahim Wasim** (see [TEAM_DIVISION.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/TEAM_DIVISION.md)).
+2. **Backend/Frontend Stack (`ADR-001`):** **Confirmed** — Next.js 15 + FastAPI + PostgreSQL 16.
 3. **Execution Engine (`ADR-003`):** Confirm Option A (custom hardened Docker runner microservice) vs. Option B (self-hosted Judge0/Piston).
 4. **Supported Languages (`ADR-004`):** Confirm Python 3, C++17, Java 21, and JavaScript (Node.js) (minimum 3 with Python + ≥1 compiled).
 5. **LLM Provider (`ADR-005`):** Confirm primary API provider for live demos (Gemini / OpenAI / Groq / local Ollama), while keeping `MockLLMProvider` for CI/tests.
@@ -104,6 +105,19 @@ Before beginning Phase 0/1 implementation, both team members should confirm:
 ---
 
 ## 7. Chronological Change Log
+
+### `2026-12-27` (Entry #7) — Phase 2 Implemented & Verified (Problem Bank, Test Cases, 4 Comparison Modes & Bulk Upload)
+- **Summary:** Implemented Phase 2 backend (`Problem`, `ProblemStarterCode`, `TestCase`, Alembic `0002_phase2_problems_and_tests`, 4-mode output comparator, safe JSON/CSV/ZIP bulk uploader with zip-slip/zip-bomb guards, clone/archive/publish readiness gate, strict student DTO isolation) and Next.js Teacher Problem Bank UI (`/teacher/problems` and `/teacher/problems/[id]`).
+- **Verification Results Observed:**
+  - Backend: `ruff check app tests` passed; `pytest` **19/19 passed** with **88.10% line coverage** (comparator `98%`, problem schemas `94%`, problem routes `89%`).
+  - Migration: `alembic upgrade head` verified cleanly from empty DB through `0002_phase2_problems_and_tests`.
+  - Frontend: `npx tsc --noEmit`, `npm run lint` (`0` warnings/errors), and `npm run build` passed across all 13 routes.
+- **Bug Caught & Fixed:** SQLAlchemy identity-map caching with `expire_on_commit=False` returned stale `starter_codes` after `PATCH` inside the same session; fixed with `.execution_options(populate_existing=True)` in `get_problem_staff` (`FAIL-03` in `docs/AI_USAGE_LOG.md`).
+- **Next Step:** Begin Phase 3 (Isolated Sandboxed Runner, prebuilt Python/C++/Java/JS images, worker queue, and `FR-PROB-08` reference-solution publish gate).
+
+### `2026-12-18` (Entry #6) — Formalized 2-Member Work Division (`TEAM_DIVISION.md`)
+- **Summary:** Assigned Member A (**Syed Hassan Tahir**) and Member B (**Ibrahim Wasim**) across Phases 0–8, the 10-problem demo dataset, mandatory course reports, PR reviews, and live evaluation segments in `TEAM_DIVISION.md`.
+- **Files Created/Updated:** `TEAM_DIVISION.md`, `MEMORY.md`, `ROADMAP.md`, `README.md`.
 
 ### `2026-12-18` (Entry #5) — Full Docker Compose Stack Verified Live (`db`, `redis`, `mailpit`, `backend`, `frontend`)
 - **Summary:** Fixed two real Docker Compose issues surfaced during live `.\start.ps1` verification (`FAIL-02` in `docs/AI_USAGE_LOG.md`): removed unresolvable Phase 3 `runner` DNS lookup delay from `backend` healthcheck (`RUNNER_URL: ""` + `httpx.Timeout(1.0, connect=0.5)` + `10s` healthcheck timeout) and derived `backend` `DATABASE_URL` directly from `POSTGRES_USER`/`POSTGRES_PASSWORD`/`POSTGRES_DB`.

@@ -59,3 +59,79 @@ export interface CSVImportResult {
   errors: { line: number; email: string | null; reason: string }[];
 }
 
+export type ProblemDifficulty = "easy" | "medium" | "hard";
+export type ProblemStatus = "draft" | "published" | "archived";
+export type ComparisonMode =
+  | "exact"
+  | "ignore_trailing_whitespace"
+  | "token"
+  | "float_tolerance";
+
+export interface StarterCodeItem {
+  language: string;
+  code: string;
+}
+
+export interface TestCaseStaff {
+  id: string;
+  problem_id: string;
+  is_public: boolean;
+  input_data: string;
+  expected_output: string;
+  weight: number;
+  order_index: number;
+  created_at: string;
+}
+
+export interface ProblemStaffSummary {
+  id: string;
+  title: string;
+  slug: string;
+  difficulty: ProblemDifficulty;
+  tags: string[];
+  time_limit_ms: number;
+  memory_limit_kb: number;
+  max_marks: number;
+  status: ProblemStatus;
+  reference_verified: boolean;
+  public_test_count: number;
+  hidden_test_count: number;
+  updated_at: string;
+}
+
+export interface ProblemStaffRead {
+  id: string;
+  title: string;
+  slug: string;
+  statement_md: string;
+  input_format: string;
+  output_format: string;
+  constraints: string;
+  difficulty: ProblemDifficulty;
+  tags: string[];
+  time_limit_ms: number;
+  memory_limit_kb: number;
+  max_marks: number;
+  comparison_mode: ComparisonMode;
+  float_epsilon: number;
+  stop_on_first_fail: boolean;
+  count_public_in_score: boolean;
+  ai_weight_pct: number;
+  marking_notes: string;
+  reference_solution_code: string;
+  reference_solution_lang: string;
+  reference_verified: boolean;
+  status: ProblemStatus;
+  author_id: string | null;
+  created_at: string;
+  updated_at: string;
+  starter_codes: StarterCodeItem[];
+  test_cases: TestCaseStaff[];
+}
+
+export interface BulkUploadResult {
+  created_count: number;
+  skipped_count: number;
+  errors: { item: string; reason: string }[];
+}
+

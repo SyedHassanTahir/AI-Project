@@ -24,6 +24,7 @@ A containerized, self-hosted online coding judge platform built for the **AI-Dri
 | --- | --- |
 | [PRD.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/PRD.md) | Complete extracted requirements (`RULE-*`, `ROLE-*`, `FR-*`, `NFR-*`, `DEVOPS-*`, `TEST-*`, `DELIV-*`) |
 | [ROADMAP.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/ROADMAP.md) | 8-phase execution roadmap, 2-member work split, exit gates, and risk register |
+| [TEAM_DIVISION.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/TEAM_DIVISION.md) | Complete work split between Syed Hassan Tahir and Ibrahim Wasim (Phases 0–8, 10 problems, reports, live demo) |
 | [MEMORY.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/MEMORY.md) | Living project state, module tracker, open confirmations, and change log |
 | [DECISIONS.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/DECISIONS.md) | Architecture & AI Decision Log (`ADR-001` through `ADR-009`) |
 | [CONTRIBUTING.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/CONTRIBUTING.md) | 2-member Git branch/PR workflow, code review & security checklist |

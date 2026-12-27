@@ -6,7 +6,7 @@
 
 ## 1. Team Collaboration & Git Workflow
 
-- **Team Structure (`RULE-01`):** Exactly **2 members** (**Member A** — Backend / Infrastructure / Execution Engine / Security; **Member B** — Frontend / Teacher & Student UX / AI Integration / E2E & Docs), with cross-reviews on every pull request.
+- **Team Structure (`RULE-01`):** Exactly **2 members** (**Member A — Syed Hassan Tahir**: Backend / Infrastructure / Execution Engine / Security; **Member B — Ibrahim Wasim**: Frontend / Teacher & Student UX / AI Integration / E2E & Docs), with cross-reviews on every pull request. See [TEAM_DIVISION.md](file:///d:/Semester%206/AI%20driven%20lab/AI%20Project/TEAM_DIVISION.md) for the complete 50/50 split.
 - **Branching & PR Policy (`RULE-07`):**
   - `main` is always deployable and protected (CI must pass before merge).
   - Work happens on short-lived branches: `feat/<module>`, `fix/<issue>`, `docs/<topic>`, `test/<suite>`.
