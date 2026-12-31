@@ -26,6 +26,15 @@
 
 ---
 
+### Log #004 — 2026-12-27
+- **Team Member:** Team (Phase 3 Build)
+- **AI Tool & Model:** Antigravity Coding Assistant
+- **Task:** Build Phase 3 isolated `runner` microservice, 4 prebuilt sandbox language Dockerfiles (`python`, `cpp`, `java`, `node`), Redis `worker` skeleton, backend 8-verdict mapper & `RunnerClient`, `FR-PROB-08` reference verification endpoint/UI, and `docker-compose.yml` integration.
+- **Prompt Summary:** Implement Phase 3 sandboxed code execution engine, worker pipeline, and reference-solution publish gate.
+- **Output Summary:** Created `runner/`, `worker/`, `backend/app/services/execution.py`, `POST /api/v1/problems/{id}/verify-reference`, Teacher UI Verify button, and 4 new backend tests (`23/23` total passing, `87.81%` coverage).
+- **What Was Wrong or Missing:** A non-unique `edit_file` target (`volumes:`) in `docker-compose.yml` duplicated the `runner`/`worker` block inside `db:` and `redis:`; caught immediately from edit count (`4 replacements`).
+- **What We Changed:** Rewrote `docker-compose.yml` cleanly and added an automated invariant assertion verifying `/var/run/docker.sock:/var/run/docker.sock` appears **exactly once** (on `runner` only). Logged as `FAIL-04`.
+
 ### Log #003 — 2026-12-27
 - **Team Member:** Team (Phase 2 Build)
 - **AI Tool & Model:** Antigravity Coding Assistant
@@ -64,7 +73,7 @@
 | `FAIL-01` | 2026-12-18 | Email Validation / Seed Defaults | Antigravity Coding Assistant | Used `@ocj.local` special-use domain in test fixtures, config defaults, and `seed_demo`, plus an initial hard-coded fallback string in `seed_demo`. | `pytest` failed 8/11 tests with HTTP `422 Unprocessable Entity` (`email-validator` rejects `.local` domains); code review caught the fallback literal violating `RULE-09`. | Migrated all default/test emails to RFC-valid `@ocj.example.com` and replaced the demo password fallback with `generate_token(12)` so zero hard-coded passwords exist. |
 | `FAIL-02` | 2026-12-18 | Docker Compose / Healthcheck & DB Config | Antigravity Coding Assistant | (1) `/health` probed unconfigured Phase 3 `RUNNER_URL=http://runner:9000` with 1.5s timeout, causing ~4.1s DNS failure that timed out the 3s Docker healthcheck; (2) `docker-compose.yml` passed `DATABASE_URL` separately from `POSTGRES_PASSWORD`, causing `FATAL: password authentication failed` when `.env` values drifted. | Live `docker compose up --build -d` failed with unhealthy `backend`; `docker inspect` + `docker exec ... /health` showed `TimeoutError` then `503 password authentication failed`. | Set `RUNNER_URL: ""` in `docker-compose.yml` until Phase 3 + tightened `httpx.Timeout(1.0, connect=0.5)` + increased healthcheck timeout to `10s`; derived `DATABASE_URL` directly from `${POSTGRES_USER}`, `${POSTGRES_PASSWORD}`, `${POSTGRES_DB}` in `docker-compose.yml`. Re-ran `.\start.ps1` and verified all 5 containers healthy. |
 | `FAIL-03` | 2026-12-27 | ORM Session / SQLAlchemy Identity Map | Antigravity Coding Assistant | `get_problem_staff()` queried `Problem` with `selectinload(starter_codes)` inside the same session where `expire_on_commit=False`, returning the stale cached `starter_codes` list after `PATCH` inserted a new language template. | `pytest` failed `test_teacher_problem_crud_limits_clone_and_publish_gate` (`assert 1 == 2` on `starter_codes`). | Added `.execution_options(populate_existing=True)` to `get_problem_staff()` so fresh collections are always loaded from DB after mutations. |
-| `FAIL-04` | *TBD (Phase 1–7)* | *e.g., AI JSON / Prompt Injection* | *TBD* | *Pending real implementation encounter* | *Pending* | *Pending* |
+| `FAIL-04` | 2026-12-27 | Docker Compose / Automated Edit Safety | Antigravity Coding Assistant | Used non-unique target `volumes:` when editing `docker-compose.yml`, accidentally inserting `runner`/`worker` under `db:` and `redis:` service blocks. | Caught immediately from tool edit summary (`4 replacements` instead of `1`) and file read. | Rewrote `docker-compose.yml` cleanly and added a unit test asserting `docker.sock` appears exactly once (on `runner` only) in `test_verdict_and_execution.py`. |
 | `FAIL-05` | *TBD (Phase 1–7)* | *e.g., Concurrency / Scoring / Tests* | *TBD* | *Pending real implementation encounter* | *Pending* | *Pending* |
 
 *(Expand each `FAIL-0X` above into a short narrative subsection below as each real issue occurs, linking the commit/PR that fixed it.)*

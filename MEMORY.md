@@ -8,7 +8,7 @@
 
 | Field | Current State |
 | --- | --- |
-| **Current Phase** | Phase 0, 1 & 2 Complete — Next: Phase 3 (Sandboxed Runner & Worker Pipeline) |
+| **Current Phase** | Phase 0, 1, 2 & 3 Complete — Next: Phase 4 (Timed Tests & Student Solve View) |
 | **Team Size** | 2 Students: **Syed Hassan Tahir** (`Member A`) & **Ibrahim Wasim** (`Member B`) |
 | **Confirmed Stack** | **Next.js 15 (App Router, TypeScript, Tailwind) + FastAPI (Python 3.13, SQLAlchemy 2.0, Alembic, Pydantic v2) + PostgreSQL 16** (+ Redis 7 + Mailpit) |
 | **Docker / CI Status** | Full 5-container Docker Compose stack (`db`, `redis`, `mailpit`, `backend`, `frontend`) verified running & healthy via `.\start.ps1`; PostgreSQL migrated & seeded |
@@ -62,14 +62,14 @@
 | **Auth, RBAC & Separate Admin Login** | `FR-AUTH-01..05`, `ROLE-*` | Phase 1 Done | Member A / B | `backend/app/services/auth_service.py`, `backend/app/api/routes/auth.py`, `backend/app/core/deps.py`, `frontend/src/app/(login\|register\|verify-email\|forgot-password\|reset-password\|admin/login)` | Argon2id, HttpOnly+CSRF cookies, Redis/in-memory lockout, separate `/admin/login` enforced server-side. |
 | **Admin Panel, Settings & Audit Log** | `ROLE-ADMIN`, `NFR-REL-01..02` | Phase 1 Done | Member A / B | `backend/app/services/admin_service.py`, `backend/app/api/routes/admin.py`, `backend/app/api/routes/health.py`, `frontend/src/app/admin/page.tsx` | User CRUD, CSV bulk student import, platform settings, AuditLog viewer, `/health`, system status. |
 | **Problems, Test Cases & Bank** | `FR-PROB-01..10` | Phase 2 Done | Syed / Ibrahim | `backend/app/models/problem.py`, `backend/alembic/versions/0002_phase2_problems_and_tests.py`, `backend/app/services/comparator.py`, `backend/app/services/problem_service.py`, `backend/app/api/routes/problems.py`, `frontend/src/app/teacher/problems/` | CRUD, Admin caps, 4 comparison modes, safe JSON/CSV/ZIP bulk upload, strict student DTO isolation, publish readiness & `FR-PROB-08` `409` gate. |
-| **Sandboxed Runner & Worker Queue** | `FR-EXEC-01..09`, `FR-PROB-08` | Not Started | Member A | — | No Docker socket in `web`; reference publish gate. |
+| **Sandboxed Runner & Worker Queue** | `FR-EXEC-01..09`, `FR-PROB-08` | Phase 3 Done | Syed / Ibrahim | `runner/`, `worker/`, `backend/app/services/execution.py`, `docker-compose.yml`, `frontend/src/app/teacher/problems/[id]/page.tsx` | Isolated `runner` microservice (only service with `docker.sock`), 4 sandbox language Dockerfiles, Redis worker skeleton, 8-verdict mapper, `POST /verify-reference` gate + UI diagnostics. |
 | **Timed Tests & Student Solve View** | `FR-SOLVE-01..07` | Not Started | Member A / B | — | Split Monaco view, server timer, autosave, auto-submit, rate limits. |
 | **Integrity Monitoring** | `FR-INT-01..02` | Not Started | Member B | — | Tab switch, focus loss, paste, fullscreen exit + student notice. |
 | **AI Judge & Test Case Assistant** | `FR-AI-01..09` | Not Started | Member A / B | `prompts/ai_judge_v1.md`, `prompts/ai_test_assistant_v1.md` | Version `v1.0` prompt templates created; service/worker code pending Phase 5. |
 | **Hybrid Scoring, Overrides & Analytics** | `FR-SCORE-01..08` | Not Started | Member A / B | — | Partial/all-or-nothing, disagreement flags, release, CSV export. |
 | **Background Email & Mailpit** | `FR-EMAIL-01..04` | Phase 1 Base Done | Member A / B | `backend/app/services/email.py`, `backend/app/models/email_log.py`, `docker-compose.yml` | Base SMTP + `FakeEmailTransport`, retries, `EmailLog`, and Mailpit service wired for invite/verify/reset; async worker + test/result emails in Phase 3/6. |
 | **Migrations & 2-Mode Seeder** | `DEVOPS-03..05` | Phase 1 Done | Member A | `backend/alembic/versions/0001_phase1_core_tables.py`, `backend/app/seed.py` | Essentials + demo user seed verified idempotent; 10-problem dataset lands in Phase 6. |
-| **Automated Tests, ZAP & Load Sim** | `TEST-01..13` | Phase 2 Passing | Both | `backend/tests/*`, `docs/TEST_CASES.md` | 19/19 backend tests pass (88.10% cov); Phase 3–8 suites pending. |
+| **Automated Tests, ZAP & Load Sim** | `TEST-01..13` | Phase 3 Passing | Both | `backend/tests/*`, `docs/TEST_CASES.md` | 23/23 backend tests pass (87.81% cov); Phase 4–8 suites & live malicious Docker matrix pending. |
 | **CI/CD & Course Reports** | `DEVOPS-06..07`, `DELIV-*` | In Progress | Both | `.github/workflows/ci.yml`, `docs/AI_USAGE_LOG.md`, `docs/RESPONSIBLE_AI_AND_SECURITY_REPORT.md` | Base CI workflow created; AI CI step + vulnerability scans + Phase 7 evidence pending. |
 
 ---
@@ -105,6 +105,14 @@ Before beginning Phase 0/1 implementation, both team members should confirm:
 ---
 
 ## 7. Chronological Change Log
+
+### `2026-12-27` (Entry #8) — Phase 3 Implemented & Verified (Sandboxed Runner, Worker & Publish Gate)
+- **Summary:** Created prebuilt sandbox Dockerfiles (`runner/images/{python,cpp,java,node}`), isolated `runner` microservice enforcing `--network=none`, `--read-only`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, `--user 65534:65534`, `--pids-limit`, `--memory`, `--memory-swap`, `--cpus`, and bounded `tmpfs`/output caps, Redis `worker` skeleton, backend 8-verdict mapper + `RunnerClient`, `POST /api/v1/problems/{id}/verify-reference` (`FR-PROB-08`) + Teacher UI Verify button, and wired `runner` + `worker` into `docker-compose.yml` (with ONLY `runner` mounting `docker.sock`).
+- **Verification Results Observed:**
+  - Backend: `ruff check app tests` passed; `pytest` **23/23 passed** with **87.81% line coverage** (`execution.py` 78%, `problems.py` 91%).
+  - Hardening & Isolation Test: Verified all mandatory sandbox flags in `runner/app/sandbox.py` and exactly one `docker.sock` mount in `docker-compose.yml` (on `runner` only).
+- **Bug Caught During Build:** Initial `edit_file` targeting `volumes:` in `docker-compose.yml` matched `db`/`redis` volumes blocks too; caught immediately from edit output count and replaced cleanly with full valid Compose file (`FAIL-04` candidate noted in `docs/AI_USAGE_LOG.md`).
+- **Next Step:** Begin Phase 4 (Timed Tests, Split-Pane Monaco Solve View, Server-Clock Timer, Autosave/Auto-Submit & Integrity Monitoring).
 
 ### `2026-12-27` (Entry #7) — Phase 2 Implemented & Verified (Problem Bank, Test Cases, 4 Comparison Modes & Bulk Upload)
 - **Summary:** Implemented Phase 2 backend (`Problem`, `ProblemStarterCode`, `TestCase`, Alembic `0002_phase2_problems_and_tests`, 4-mode output comparator, safe JSON/CSV/ZIP bulk uploader with zip-slip/zip-bomb guards, clone/archive/publish readiness gate, strict student DTO isolation) and Next.js Teacher Problem Bank UI (`/teacher/problems` and `/teacher/problems/[id]`).

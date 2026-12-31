@@ -11,7 +11,7 @@
 
 | Category | PRD Refs | Planned Cases | Passed | Failed | Not Run |
 | --- | --- | :---: | :---: | :---: | :---: |
-| Unit Tests | `TEST-01` | 8 | 4 | 0 | 4 |
+| Unit Tests | `TEST-01` | 8 | 5 | 0 | 3 |
 | Integration, Auth & RBAC | `TEST-02` | 6 | 5 | 0 | 1 |
 | Hidden Test Case Leak Sweep | `TEST-03` | 2 | 0 | 0 | 2 |
 | Execution Engine Matrix (Languages × Verdicts) | `TEST-04` | 7 | 0 | 0 | 7 |
@@ -22,7 +22,7 @@
 | Security & OWASP ZAP | `TEST-09` | 3 | 0 | 0 | 3 |
 | Load Simulation (10 / 50 / 100 VUs) | `TEST-10` | 2 | 0 | 0 | 2 |
 | Database Seed & Coverage Gate | `TEST-11`, `TEST-12` | 2 | 0 | 0 | 2 |
-| **Total** | `TEST-01`..`TEST-13` | **48** | **10** | **0** | **38** |
+| **Total** | `TEST-01`..`TEST-13` | **48** | **11** | **0** | **37** |
 
 ---
 
@@ -34,7 +34,7 @@
 | `TC-002` | Unit | `FR-PROB-05`, `TEST-01` | Compare outputs using `ignore_trailing_whitespace` (default) with trailing spaces/newlines. | Matches accurately while preserving internal whitespace differences. | Verified in `tests/test_comparator.py` (`test_ignore_trailing_whitespace_mode`). | Pass | Yes (Drafted from PRD) | None |
 | `TC-003` | Unit | `FR-PROB-05`, `TEST-01` | Compare outputs using `token` mode with mixed spaces/tabs/newlines. | Passes when token sequences match; fails on extra/missing tokens. | Verified in `tests/test_comparator.py` (`test_token_mode`). | Pass | Yes (Drafted from PRD) | None |
 | `TC-004` | Unit | `FR-PROB-05`, `TEST-01` | Compare floating-point outputs within and outside `epsilon` (plus `NaN`/`Inf`). | Passes within tolerance; rejects out-of-tolerance or `NaN`. | Verified in `tests/test_comparator.py` (`test_float_tolerance_mode`). | Pass | Yes (Drafted from PRD) | None |
-| `TC-005` | Unit | `FR-EXEC-03`, `TEST-01` | Feed runner exit codes, OOM flag, timeout flag, and output overflow to verdict mapper. | Maps deterministically to all 8 verdicts (`AC`..`IE`) with correct precedence. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
+| `TC-005` | Unit | `FR-EXEC-03`, `TEST-01` | Feed runner exit codes, OOM flag, timeout flag, and output overflow to verdict mapper. | Maps deterministically to all 8 verdicts (`AC`..`IE`) with correct precedence. | Verified in `tests/test_verdict_and_execution.py` (`test_verdict_mapping_all_8_verdicts`, `test_overall_verdict_precedence`). | Pass | Yes (Drafted from PRD) | None |
 | `TC-006` | Unit | `FR-SCORE-01..03`, `TEST-01` | Compute scores across `partial` vs `all_or_nothing`, `best` vs `last`, penalties, and hybrid weights (`80/20`, `100/0`). | Exact score matches formula; minimum score floored at `0`. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
 | `TC-007` | Unit | `FR-SOLVE-02`, `TEST-01` | Calculate remaining test time from server UTC clock vs `opens_at`, `closes_at`, and `duration`. | Accurate remaining seconds; expired state triggers cleanly. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |
 | `TC-008` | Unit | `FR-AI-02`, `FR-AI-07`, `TEST-01` | Validate valid, out-of-range (`score=150`), and invalid-enum AI JSON payloads against Pydantic schema. | Valid passes; invalid payloads raise `ValidationError` and trigger retry/fallback. | Pending execution | Not Run | Yes (Drafted from PRD) | Pending team review |

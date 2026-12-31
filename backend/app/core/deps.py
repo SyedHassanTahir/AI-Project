@@ -15,6 +15,7 @@ from app.db.base import utc_now
 from app.db.session import get_db
 from app.models.user import User, UserRole, UserSession
 from app.services.email import EmailService, FakeEmailTransport, SMTPTransport
+from app.services.execution import HttpRunnerClient, RunnerClient
 
 _in_memory_lockout = InMemoryLockoutStore()
 _fake_email_transport = FakeEmailTransport()
@@ -40,6 +41,11 @@ def get_email_service(settings: Settings = Depends(get_settings)) -> EmailServic
         else SMTPTransport(settings)
     )
     return EmailService(transport=transport, settings=settings)
+
+
+def get_runner_client(settings: Settings = Depends(get_settings)) -> RunnerClient:
+    """Return HTTP client for the isolated sandboxed runner microservice."""
+    return HttpRunnerClient(settings=settings)
 
 
 def get_client_ip(request: Request) -> str | None:

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.deps import (
     get_client_ip,
     get_current_user,
+    get_runner_client,
     require_staff,
     verify_csrf,
 )
@@ -25,7 +26,8 @@ from app.schemas.problem import (
     TestCaseStaffRead,
     TestCaseUpdate,
 )
-from app.services import problem_service
+from app.services import execution, problem_service
+from app.services.execution import RunnerClient
 
 router = APIRouter(prefix="/api/v1/problems", tags=["problems"])
 
@@ -155,6 +157,26 @@ def clone_problem(
         db, problem_id=problem_id, actor=staff, ip_address=get_client_ip(request)
     )
     return ProblemStaffRead.model_validate(problem)
+
+
+@router.post("/{problem_id}/verify-reference")
+def verify_reference(
+    problem_id: str,
+    request: Request,
+    staff: User = Depends(require_staff),
+    _csrf: object = Depends(verify_csrf),
+    db: Session = Depends(get_db),
+    runner_client: RunnerClient = Depends(get_runner_client),
+) -> dict[str, object]:
+    """Execute reference solution against ALL test cases (FR-PROB-08)."""
+    problem = problem_service.get_problem_staff(db, problem_id)
+    return execution.verify_reference_solution(
+        db,
+        problem=problem,
+        runner_client=runner_client,
+        actor=staff,
+        ip_address=get_client_ip(request),
+    )
 
 
 @router.post("/{problem_id}/publish", response_model=ProblemStaffRead)
