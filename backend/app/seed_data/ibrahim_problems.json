@@ -1,0 +1,284 @@
+{
+  "author": "Ibrahim Wasim (Member B)",
+  "problem_range": "6-10",
+  "schema_notes": "Matches backend ProblemCreate / TestCaseCreate fields. Extra 'reference_solutions_by_lang' is provided for cross-language verification and Phase 6 seeding.",
+  "problems": [
+    {
+      "problem_number": 6,
+      "title": "Maximum Subarray Sum",
+      "slug": "maximum-subarray-sum",
+      "statement_md": "Given an integer array `nums` of length `N`, find the contiguous non-empty subarray with the **largest sum**, and print that sum.\n\n### Notes\n- A subarray must contain **at least one** element.\n- Array elements can be **negative**, zero, or positive.\n- Use 64-bit integers in statically typed languages (`long long` in C++, `long` in Java) to avoid overflow.",
+      "input_format": "The first line contains an integer `N` (`1 <= N <= 2 * 10^5`).\nThe second line contains `N` space-separated integers `a_1, a_2, ..., a_N` (`-10^9 <= a_i <= 10^9`).",
+      "output_format": "Print a single integer: the maximum sum of any contiguous non-empty subarray.",
+      "constraints": "- `1 <= N <= 2 * 10^5`\n- `-10^9 <= a_i <= 10^9`\n- Expected time complexity: `O(N)` (Kadane's Algorithm)\n- Expected space complexity: `O(1)`",
+      "difficulty": "easy",
+      "tags": ["arrays", "dynamic-programming", "kadane"],
+      "time_limit_ms": 2000,
+      "memory_limit_kb": 262144,
+      "max_marks": 100,
+      "comparison_mode": "ignore_trailing_whitespace",
+      "float_epsilon": 1e-6,
+      "stop_on_first_fail": false,
+      "count_public_in_score": false,
+      "ai_weight_pct": 20,
+      "marking_notes": "Expect O(N) Kadane's algorithm or equivalent divide-and-conquer O(N log N). Flag O(N^2) brute-force solutions as inefficient for N up to 2e5. Verify all-negative arrays do not return 0. Flag 32-bit overflow bugs in C++/Java.",
+      "reference_solution_lang": "python",
+      "reference_solution_code": "import sys\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n = data[0]\n    best = cur = data[1]\n    for x in data[2:n + 1]:\n        cur = x if cur + x < x else cur + x\n        if cur > best:\n            best = cur\n    print(best)\n\nif __name__ == '__main__':\n    solve()\n",
+      "reference_solutions_by_lang": {
+        "javascript": "const fs = require('fs');\nconst tokens = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(BigInt);\nif (tokens.length > 0) {\n  const n = Number(tokens[0]);\n  let cur = tokens[1];\n  let best = tokens[1];\n  for (let i = 2; i <= n; i++) {\n    const x = tokens[i];\n    cur = cur + x > x ? cur + x : x;\n    if (cur > best) best = cur;\n  }\n  console.log(best.toString());\n}\n"
+      },
+      "starter_codes": [
+        {
+          "language": "python",
+          "code": "import sys\n\ndef max_subarray_sum(nums: list[int]) -> int:\n    # TODO: Implement Kadane's Algorithm\n    pass\n\nif __name__ == '__main__':\n    data = list(map(int, sys.stdin.read().split()))\n    n = data[0]\n    print(max_subarray_sum(data[1:n + 1]))\n"
+        },
+        {
+          "language": "cpp",
+          "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<long long> a(n);\n    for (int i = 0; i < n; ++i) cin >> a[i];\n    // TODO: Print the maximum contiguous subarray sum\n    return 0;\n}\n"
+        },
+        {
+          "language": "java",
+          "code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        StringTokenizer st = new StringTokenizer(br.readLine());\n        long[] nums = new long[n];\n        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(st.nextToken());\n        // TODO: Print the maximum contiguous subarray sum\n    }\n}\n"
+        },
+        {
+          "language": "javascript",
+          "code": "'use strict';\nconst fs = require('fs');\nconst tokens = fs.readFileSync(0, 'utf8').trim().split(/\\s+/);\nconst n = Number(tokens[0]);\nconst nums = tokens.slice(1, n + 1).map(BigInt);\n// TODO: Print the maximum contiguous subarray sum\n"
+        }
+      ],
+      "test_cases": [
+        { "is_public": true, "input_data": "9\n-2 1 -3 4 -1 2 1 -5 4\n", "expected_output": "6\n", "weight": 1.0 },
+        { "is_public": true, "input_data": "5\n5 4 -1 7 8\n", "expected_output": "23\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "1\n-42\n", "expected_output": "-42\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "1\n0\n", "expected_output": "0\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "5\n-8 -3 -6 -2 -5\n", "expected_output": "-2\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "4\n0 0 0 0\n", "expected_output": "0\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "6\n1000000000 1000000000 1000000000 -5 1000000000 1000000000\n", "expected_output": "4999999995\n", "weight": 2.0 },
+        { "is_public": false, "input_data": "7\n10 -20 30 -5 10 -40 15\n", "expected_output": "35\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "6\n-1 -2 -3 10 -1 -2\n", "expected_output": "10\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "10\n3 -2 5 -1 -10 2 3 -1 4 -2\n", "expected_output": "8\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "4\n-1000000000 -1000000000 -1000000000 -1000000000\n", "expected_output": "-1000000000\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "8\n1 -1 1 -1 1 -1 1 -1\n", "expected_output": "1\n", "weight": 1.0 }
+      ]
+    },
+    {
+      "problem_number": 7,
+      "title": "Run-Length String Compression",
+      "slug": "run-length-string-compression",
+      "statement_md": "Given a non-empty string `S` consisting of ASCII letters (`a-z`, `A-Z`), compress consecutive identical characters using **run-length encoding**:\n\n- Replace each maximal run of character `c` of length `k` with `c` followed by the decimal count `k` (even when `k = 1`).\n- Compression is **case-sensitive** (`'a'` and `'A'` are different characters).\n\n> **Formatting Note:** This problem uses **exact** output comparison. Output the compressed string followed by a single newline (`\\n`) with no extra spaces.",
+      "input_format": "A single line containing string `S` (`1 <= |S| <= 10^5`), consisting only of uppercase and lowercase English letters.",
+      "output_format": "A single line containing the run-length encoded string, ending with a single newline.",
+      "constraints": "- `1 <= |S| <= 10^5`\n- Only ASCII letters `a-z` and `A-Z`\n- Expected time complexity: `O(|S|)`",
+      "difficulty": "easy",
+      "tags": ["strings", "two-pointers", "implementation"],
+      "time_limit_ms": 2000,
+      "memory_limit_kb": 262144,
+      "max_marks": 100,
+      "comparison_mode": "exact",
+      "float_epsilon": 1e-6,
+      "stop_on_first_fail": false,
+      "count_public_in_score": false,
+      "ai_weight_pct": 20,
+      "marking_notes": "Expect O(N) single pass building chunks in a list/StringBuilder rather than repeated O(N^2) string concatenation inside a loop. Verify case sensitivity ('a' != 'A') and exact output format (no extra spaces). Must include count '1' for single characters.",
+      "reference_solution_lang": "python",
+      "reference_solution_code": "import sys\n\ndef solve() -> None:\n    s = sys.stdin.read().strip()\n    if not s:\n        return\n    out = []\n    cur = s[0]\n    count = 1\n    for ch in s[1:]:\n        if ch == cur:\n            count += 1\n        else:\n            out.append(f'{cur}{count}')\n            cur = ch\n            count = 1\n    out.append(f'{cur}{count}')\n    sys.stdout.write(''.join(out) + '\\n')\n\nif __name__ == '__main__':\n    solve()\n",
+      "reference_solutions_by_lang": {
+        "javascript": "const fs = require('fs');\nconst s = fs.readFileSync(0, 'utf8').trim();\nif (s.length > 0) {\n  const parts = [];\n  let cur = s[0];\n  let count = 1;\n  for (let i = 1; i < s.length; i++) {\n    if (s[i] === cur) {\n      count++;\n    } else {\n      parts.push(cur + count);\n      cur = s[i];\n      count = 1;\n    }\n  }\n  parts.push(cur + count);\n  process.stdout.write(parts.join('') + '\\n');\n}\n"
+      },
+      "starter_codes": [
+        {
+          "language": "python",
+          "code": "import sys\n\ndef compress(s: str) -> str:\n    # TODO: Return run-length encoded string\n    pass\n\nif __name__ == '__main__':\n    s = sys.stdin.read().strip()\n    print(compress(s))\n"
+        },
+        {
+          "language": "cpp",
+          "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s;\n    if (!(cin >> s)) return 0;\n    // TODO: Print run-length encoded string\n    return 0;\n}\n"
+        },
+        {
+          "language": "java",
+          "code": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String s = br.readLine().trim();\n        // TODO: Print run-length encoded string\n    }\n}\n"
+        },
+        {
+          "language": "javascript",
+          "code": "'use strict';\nconst fs = require('fs');\nconst s = fs.readFileSync(0, 'utf8').trim();\n// TODO: Print run-length encoded string\n"
+        }
+      ],
+      "test_cases": [
+        { "is_public": true, "input_data": "aaabbc\n", "expected_output": "a3b2c1\n", "weight": 1.0 },
+        { "is_public": true, "input_data": "aAAbbb\n", "expected_output": "a1A2b3\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "z\n", "expected_output": "z1\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "ZZZZZZ\n", "expected_output": "Z6\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "abcdef\n", "expected_output": "a1b1c1d1e1f1\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "ababab\n", "expected_output": "a1b1a1b1a1b1\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "aaaaaaaaaaaa\n", "expected_output": "a12\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "aabbaabb\n", "expected_output": "a2b2a2b2\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "aAbBcCdDeE\n", "expected_output": "a1A1b1B1c1C1d1D1e1E1\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "xxxxxxxxxxxxxyyyyyyyyyyz\n", "expected_output": "x13y10z1\n", "weight": 1.5 }
+      ]
+    },
+    {
+      "problem_number": 8,
+      "title": "Sliding Window Maximum",
+      "slug": "sliding-window-maximum",
+      "statement_md": "Given an integer array `nums` of length `N` and a window size `K`, compute the **maximum element** inside every contiguous subarray (window) of length `K` as the window slides from left to right.\n\nThere are exactly `N - K + 1` windows. Print their maximum values separated by single spaces.",
+      "input_format": "The first line contains two integers `N` and `K` (`1 <= K <= N <= 2 * 10^5`).\nThe second line contains `N` space-separated integers `a_1, a_2, ..., a_N` (`-10^9 <= a_i <= 10^9`).",
+      "output_format": "Print `N - K + 1` space-separated integers representing the maximum of each window.",
+      "constraints": "- `1 <= K <= N <= 2 * 10^5`\n- `-10^9 <= a_i <= 10^9`\n- Expected time complexity: `O(N)` using a monotonic deque\n- Expected space complexity: `O(K)`",
+      "difficulty": "hard",
+      "tags": ["arrays", "sliding-window", "monotonic-deque"],
+      "time_limit_ms": 2500,
+      "memory_limit_kb": 262144,
+      "max_marks": 100,
+      "comparison_mode": "token",
+      "float_epsilon": 1e-6,
+      "stop_on_first_fail": false,
+      "count_public_in_score": false,
+      "ai_weight_pct": 25,
+      "marking_notes": "Expect O(N) monotonic deque (or sparse table / segment tree O(N log N)). Flag naive O(N * K) max-per-window brute force solutions as inefficient complexity for constraints N <= 2e5.",
+      "reference_solution_lang": "python",
+      "reference_solution_code": "import sys\nfrom collections import deque\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n, k = data[0], data[1]\n    nums = data[2:n + 2]\n    dq = deque()\n    out = []\n    for i, val in enumerate(nums):\n        while dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= val:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(str(nums[dq[0]]))\n    print(' '.join(out))\n\nif __name__ == '__main__':\n    solve()\n",
+      "reference_solutions_by_lang": {
+        "javascript": "const fs = require('fs');\nconst tokens = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nif (tokens.length > 0) {\n  const n = tokens[0];\n  const k = tokens[1];\n  const nums = tokens.slice(2, n + 2);\n  const dq = [];\n  let head = 0;\n  const out = [];\n  for (let i = 0; i < n; i++) {\n    while (head < dq.length && dq[head] <= i - k) head++;\n    while (head < dq.length && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\n    dq.push(i);\n    if (i >= k - 1) out.push(nums[dq[head]]);\n  }\n  console.log(out.join(' '));\n}\n"
+      },
+      "starter_codes": [
+        {
+          "language": "python",
+          "code": "import sys\nfrom collections import deque\n\ndef sliding_window_max(nums: list[int], k: int) -> list[int]:\n    # TODO: Implement O(N) monotonic deque solution\n    pass\n\nif __name__ == '__main__':\n    data = list(map(int, sys.stdin.read().split()))\n    n, k = data[0], data[1]\n    print(' '.join(map(str, sliding_window_max(data[2:n + 2], k))))\n"
+        },
+        {
+          "language": "cpp",
+          "code": "#include <deque>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k;\n    if (!(cin >> n >> k)) return 0;\n    vector<int> a(n);\n    for (int i = 0; i < n; ++i) cin >> a[i];\n    // TODO: Print N - K + 1 window maximums\n    return 0;\n}\n"
+        },
+        {
+          "language": "java",
+          "code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        StringTokenizer st = new StringTokenizer(br.readLine());\n        int n = Integer.parseInt(st.nextToken());\n        int k = Integer.parseInt(st.nextToken());\n        int[] nums = new int[n];\n        st = new StringTokenizer(br.readLine());\n        for (int i = 0; i < n; i++) nums[i] = Integer.parseInt(st.nextToken());\n        // TODO: Print N - K + 1 window maximums\n    }\n}\n"
+        },
+        {
+          "language": "javascript",
+          "code": "'use strict';\nconst fs = require('fs');\nconst tokens = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nconst n = tokens[0];\nconst k = tokens[1];\nconst nums = tokens.slice(2, n + 2);\n// TODO: Print N - K + 1 window maximums\n"
+        }
+      ],
+      "test_cases": [
+        { "is_public": true, "input_data": "8 3\n1 3 -1 -3 5 3 6 7\n", "expected_output": "3 3 5 5 6 7\n", "weight": 1.0 },
+        { "is_public": true, "input_data": "4 2\n4 3 2 1\n", "expected_output": "4 3 2\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "1 1\n99\n", "expected_output": "99\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "5 1\n-5 2 -1 0 7\n", "expected_output": "-5 2 -1 0 7\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "5 5\n-10 -3 -7 -2 -8\n", "expected_output": "-2\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "6 3\n5 5 5 5 5 5\n", "expected_output": "5 5 5 5\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "7 3\n1 2 3 4 5 6 7\n", "expected_output": "3 4 5 6 7\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "7 3\n7 6 5 4 3 2 1\n", "expected_output": "7 6 5 4 3\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "9 4\n-1 -2 -3 -4 -2 -1 -5 -6 -1\n", "expected_output": "-1 -2 -1 -1 -1 -1\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "10 3\n1000000000 -1000000000 5 1000000000 -1 0 2 3 4 -1000000000\n", "expected_output": "1000000000 1000000000 1000000000 1000000000 2 3 4 4\n", "weight": 2.0 }
+      ]
+    },
+    {
+      "problem_number": 9,
+      "title": "Minimum Coins to Make Amount",
+      "slug": "minimum-coins-to-make-amount",
+      "statement_md": "You are given `N` coin denominations (with an **unlimited supply** of each coin) and a target integer `amount`. Compute the **minimum number of coins** needed to sum to exactly `amount`.\n\nIf it is impossible to form `amount` using the given denominations, print `-1`.\n\n> Hint: A greedy strategy does **not** always work (for example, coins `[1, 3, 4]` and `amount = 6`). Use Dynamic Programming.",
+      "input_format": "The first line contains two integers `N` and `amount` (`1 <= N <= 50`, `0 <= amount <= 10^4`).\nThe second line contains `N` space-separated positive integers `c_1, c_2, ..., c_N` (`1 <= c_i <= 10^4`).",
+      "output_format": "Print a single integer: the minimum number of coins required, or `-1` if `amount` cannot be formed.",
+      "constraints": "- `1 <= N <= 50`\n- `0 <= amount <= 10^4`\n- `1 <= c_i <= 10^4`\n- Expected time complexity: `O(N * amount)`\n- Expected space complexity: `O(amount)`",
+      "difficulty": "medium",
+      "tags": ["dynamic-programming", "coin-change", "knapsack"],
+      "time_limit_ms": 2000,
+      "memory_limit_kb": 262144,
+      "max_marks": 100,
+      "comparison_mode": "ignore_trailing_whitespace",
+      "float_epsilon": 1e-6,
+      "stop_on_first_fail": false,
+      "count_public_in_score": false,
+      "ai_weight_pct": 20,
+      "marking_notes": "Expect bottom-up DP or memoized DFS in O(N * amount). Flag greedy solutions (which fail on [1, 3, 4], amount=6) and unmemoized exponential recursion.",
+      "reference_solution_lang": "python",
+      "reference_solution_code": "import sys\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n, amount = data[0], data[1]\n    coins = data[2:n + 2]\n    inf = amount + 1\n    dp = [inf] * (amount + 1)\n    dp[0] = 0\n    for c in coins:\n        for a in range(c, amount + 1):\n            if dp[a - c] + 1 < dp[a]:\n                dp[a] = dp[a - c] + 1\n    print(-1 if dp[amount] == inf else dp[amount])\n\nif __name__ == '__main__':\n    solve()\n",
+      "reference_solutions_by_lang": {
+        "javascript": "const fs = require('fs');\nconst tokens = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nif (tokens.length > 0) {\n  const n = tokens[0];\n  const amount = tokens[1];\n  const coins = tokens.slice(2, n + 2);\n  const INF = amount + 1;\n  const dp = new Array(amount + 1).fill(INF);\n  dp[0] = 0;\n  for (const c of coins) {\n    for (let a = c; a <= amount; a++) {\n      if (dp[a - c] + 1 < dp[a]) dp[a] = dp[a - c] + 1;\n    }\n  }\n  console.log(dp[amount] === INF ? -1 : dp[amount]);\n}\n"
+      },
+      "starter_codes": [
+        {
+          "language": "python",
+          "code": "import sys\n\ndef min_coins(coins: list[int], amount: int) -> int:\n    # TODO: Implement bottom-up DP solution\n    pass\n\nif __name__ == '__main__':\n    data = list(map(int, sys.stdin.read().split()))\n    n, amount = data[0], data[1]\n    print(min_coins(data[2:n + 2], amount))\n"
+        },
+        {
+          "language": "cpp",
+          "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, amount;\n    if (!(cin >> n >> amount)) return 0;\n    vector<int> coins(n);\n    for (int i = 0; i < n; ++i) cin >> coins[i];\n    // TODO: Print minimum coins or -1\n    return 0;\n}\n"
+        },
+        {
+          "language": "java",
+          "code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        StringTokenizer st = new StringTokenizer(br.readLine());\n        int n = Integer.parseInt(st.nextToken());\n        int amount = Integer.parseInt(st.nextToken());\n        int[] coins = new int[n];\n        st = new StringTokenizer(br.readLine());\n        for (int i = 0; i < n; i++) coins[i] = Integer.parseInt(st.nextToken());\n        // TODO: Print minimum coins or -1\n    }\n}\n"
+        },
+        {
+          "language": "javascript",
+          "code": "'use strict';\nconst fs = require('fs');\nconst tokens = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nconst n = tokens[0];\nconst amount = tokens[1];\nconst coins = tokens.slice(2, n + 2);\n// TODO: Print minimum coins or -1\n"
+        }
+      ],
+      "test_cases": [
+        { "is_public": true, "input_data": "3 11\n1 2 5\n", "expected_output": "3\n", "weight": 1.0 },
+        { "is_public": true, "input_data": "1 3\n2\n", "expected_output": "-1\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "2 0\n1 5\n", "expected_output": "0\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "3 6\n1 3 4\n", "expected_output": "2\n", "weight": 2.0 },
+        { "is_public": false, "input_data": "4 6249\n186 419 83 408\n", "expected_output": "20\n", "weight": 2.0 },
+        { "is_public": false, "input_data": "2 7\n2 4\n", "expected_output": "-1\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "1 5\n10\n", "expected_output": "-1\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "3 12\n3 3 3\n", "expected_output": "4\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "3 9999\n1 5 25\n", "expected_output": "407\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "4 100\n7 13 23 31\n", "expected_output": "4\n", "weight": 1.5 }
+      ]
+    },
+    {
+      "problem_number": 10,
+      "title": "Closest Pair Distance in 2D",
+      "slug": "closest-pair-distance-2d",
+      "statement_md": "Given `N` points in the 2D Cartesian plane `(x_i, y_i)`, find the **minimum Euclidean distance** between any two distinct indices `i != j`:\n\n`d(i, j) = sqrt((x_i - x_j)^2 + (y_i - y_j)^2)`\n\nIf two points share identical coordinates (`x_i == x_j` and `y_i == y_j`), the minimum distance is `0.0`.\n\n> **Tolerance Mode (`FR-PROB-05`):** Your answer is judged using **floating-point tolerance** with `epsilon = 1e-6` (absolute or relative difference).",
+      "input_format": "The first line contains an integer `N` (`2 <= N <= 2000`).\nEach of the next `N` lines contains two numbers `x_i` and `y_i` (`-10^6 <= x_i, y_i <= 10^6`).",
+      "output_format": "Print a single floating-point number: the minimum Euclidean distance between any pair of distinct points.",
+      "constraints": "- `2 <= N <= 2000`\n- `-10^6 <= x_i, y_i <= 10^6`\n- Accepted error: `1e-6` (`float_tolerance` comparison mode)",
+      "difficulty": "medium",
+      "tags": ["geometry", "divide-and-conquer", "floating-point"],
+      "time_limit_ms": 3000,
+      "memory_limit_kb": 262144,
+      "max_marks": 100,
+      "comparison_mode": "float_tolerance",
+      "float_epsilon": 1e-6,
+      "stop_on_first_fail": false,
+      "count_public_in_score": false,
+      "ai_weight_pct": 20,
+      "marking_notes": "Both O(N^2) pairwise and O(N log N) divide-and-conquer solutions pass N <= 2000. Reward divide-and-conquer or squared-distance comparison before final sqrt. Check for floating-point overflow when coordinates are near ±1e6 (use double/float64, not 32-bit int).",
+      "reference_solution_lang": "python",
+      "reference_solution_code": "import math\nimport sys\n\ndef solve() -> None:\n    data = list(map(float, sys.stdin.read().split()))\n    if not data:\n        return\n    n = int(data[0])\n    pts = [(data[1 + 2 * i], data[2 + 2 * i]) for i in range(n)]\n    pts.sort()\n    best_sq = float('inf')\n    for i in range(n):\n        xi, yi = pts[i]\n        for j in range(i + 1, n):\n            dx = pts[j][0] - xi\n            if dx * dx >= best_sq:\n                break\n            dy = pts[j][1] - yi\n            d_sq = dx * dx + dy * dy\n            if d_sq < best_sq:\n                best_sq = d_sq\n    print(f'{math.sqrt(best_sq):.10f}')\n\nif __name__ == '__main__':\n    solve()\n",
+      "reference_solutions_by_lang": {
+        "javascript": "const fs = require('fs');\nconst tokens = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nif (tokens.length > 0) {\n  const n = tokens[0];\n  const pts = [];\n  for (let i = 0; i < n; i++) pts.push([tokens[1 + 2 * i], tokens[2 + 2 * i]]);\n  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n  let bestSq = Infinity;\n  for (let i = 0; i < n; i++) {\n    const [xi, yi] = pts[i];\n    for (let j = i + 1; j < n; j++) {\n      const dx = pts[j][0] - xi;\n      if (dx * dx >= bestSq) break;\n      const dy = pts[j][1] - yi;\n      const dSq = dx * dx + dy * dy;\n      if (dSq < bestSq) bestSq = dSq;\n    }\n  }\n  console.log(Math.sqrt(bestSq).toFixed(10));\n}\n"
+      },
+      "starter_codes": [
+        {
+          "language": "python",
+          "code": "import math\nimport sys\n\ndef closest_distance(pts: list[tuple[float, float]]) -> float:\n    # TODO: Compute minimum Euclidean distance\n    pass\n\nif __name__ == '__main__':\n    data = list(map(float, sys.stdin.read().split()))\n    n = int(data[0])\n    pts = [(data[1 + 2 * i], data[2 + 2 * i]) for i in range(n)]\n    print(f'{closest_distance(pts):.10f}')\n"
+        },
+        {
+          "language": "cpp",
+          "code": "#include <cmath>\n#include <iomanip>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<pair<double, double>> pts(n);\n    for (int i = 0; i < n; ++i) cin >> pts[i].first >> pts[i].second;\n    // TODO: Print minimum Euclidean distance\n    return 0;\n}\n"
+        },
+        {
+          "language": "java",
+          "code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        double[][] pts = new double[n][2];\n        for (int i = 0; i < n; i++) {\n            StringTokenizer st = new StringTokenizer(br.readLine());\n            pts[i][0] = Double.parseDouble(st.nextToken());\n            pts[i][1] = Double.parseDouble(st.nextToken());\n        }\n        // TODO: Print minimum Euclidean distance\n    }\n}\n"
+        },
+        {
+          "language": "javascript",
+          "code": "'use strict';\nconst fs = require('fs');\nconst tokens = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nconst n = tokens[0];\nconst pts = [];\nfor (let i = 0; i < n; i++) pts.push([tokens[1 + 2 * i], tokens[2 + 2 * i]]);\n// TODO: Print minimum Euclidean distance\n"
+        }
+      ],
+      "test_cases": [
+        { "is_public": true, "input_data": "3\n0 0\n3 4\n10 10\n", "expected_output": "5.0000000000\n", "weight": 1.0 },
+        { "is_public": true, "input_data": "4\n0 0\n1 1\n2 0\n0 5\n", "expected_output": "1.4142135624\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "3\n1 2\n5 6\n1 2\n", "expected_output": "0.0000000000\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "2\n-1000000 -1000000\n1000000 1000000\n", "expected_output": "2828427.1247461904\n", "weight": 2.0 },
+        { "is_public": false, "input_data": "4\n0 0\n0 10\n0 2.5\n0 7\n", "expected_output": "2.5000000000\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "4\n-5 -3\n-2 -7\n4 4\n10 10\n", "expected_output": "5.0000000000\n", "weight": 1.0 },
+        { "is_public": false, "input_data": "5\n0.1 0.2\n0.4 0.6\n5.0 5.0\n-1.0 -1.0\n2.5 3.5\n", "expected_output": "0.5000000000\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "4\n100 200\n100.001 200.001\n101 200\n99 200\n", "expected_output": "0.0014142136\n", "weight": 2.0 },
+        { "is_public": false, "input_data": "6\n0 0\n10 0\n5 8.660254\n2 2\n8 2\n5 1\n", "expected_output": "2.8284271247\n", "weight": 1.5 },
+        { "is_public": false, "input_data": "5\n-100 50\n-100.5 50.2\n0 0\n100 -50\n100.1 -50.1\n", "expected_output": "0.1414213562\n", "weight": 1.5 }
+      ]
+    }
+  ]
+}

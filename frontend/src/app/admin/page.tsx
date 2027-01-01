@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Activity, FileSpreadsheet, ScrollText, Settings2, Users } from "lucide-react";
+import { Activity, FileSpreadsheet, RefreshCw, ScrollText, Settings2, Users } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -42,6 +42,8 @@ export default function AdminConsolePage() {
   // System & Audit state
   const [systemStatus, setSystemStatus] = useState<SystemStatusResponse | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [statusRefreshedAt, setStatusRefreshedAt] = useState<string | null>(null);
+  const [refreshingStatus, setRefreshingStatus] = useState(false);
 
   const loadAdminData = useCallback(async () => {
     const [userList, platformSettings, statusData, logs] = await Promise.all([
@@ -55,8 +57,23 @@ export default function AdminConsolePage() {
     setUsers(userList);
     setSettings(platformSettings);
     setSystemStatus(statusData);
+    setStatusRefreshedAt(new Date().toLocaleTimeString());
     setAuditLogs(logs);
   }, [roleFilter]);
+
+  async function handleRefreshStatus() {
+    setRefreshingStatus(true);
+    setError(null);
+    try {
+      const fresh = await apiFetch<SystemStatusResponse>("/api/v1/admin/system/status");
+      setSystemStatus(fresh);
+      setStatusRefreshedAt(new Date().toLocaleTimeString());
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to refresh system status.");
+    } finally {
+      setRefreshingStatus(false);
+    }
+  }
 
   useEffect(() => {
     apiFetch<UserPublic>("/api/v1/auth/me")
@@ -500,51 +517,102 @@ export default function AdminConsolePage() {
         )}
 
         {activeTab === "status" && systemStatus && (
-          <div className="mt-6 grid gap-5 md:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-semibold uppercase text-slate-500">Service Health</h2>
-              <ul className="mt-3 space-y-2 text-sm">
-                {Object.entries(systemStatus.components).map(([name, info]) => (
-                  <li key={name} className="flex items-center justify-between">
-                    <span className="capitalize font-medium text-slate-800">{name}</span>
-                    <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold">
-                      {info.status}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+          <div className="mt-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3 shadow-sm">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">
+                  Live Queue, Worker &amp; Runner Monitor
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Last refreshed: {statusRefreshedAt || "just now"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleRefreshStatus}
+                disabled={refreshingStatus}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${refreshingStatus ? "animate-spin" : ""}`} />
+                {refreshingStatus ? "Refreshing..." : "Refresh Health"}
+              </button>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-semibold uppercase text-slate-500">Accounts by Role</h2>
-              <ul className="mt-3 space-y-2 text-sm">
-                {Object.entries(systemStatus.user_counts).map(([role, count]) => (
-                  <li key={role} className="flex justify-between">
-                    <span className="capitalize text-slate-700">{role}</span>
-                    <span className="font-semibold text-slate-900">{count}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <div className="grid gap-5 md:grid-cols-3">
+              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Service Health
+                </h3>
+                <ul className="mt-3 space-y-2.5 text-sm">
+                  {Object.entries(systemStatus.components).map(([name, info]) => {
+                    const statusLower = info.status.toLowerCase();
+                    const badgeClass =
+                      statusLower === "ok" || statusLower === "healthy"
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        : statusLower === "disabled" || statusLower === "not_configured"
+                          ? "bg-amber-50 text-amber-800 border-amber-200"
+                          : "bg-red-50 text-red-700 border-red-200";
+                    return (
+                      <li key={name} className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="capitalize font-medium text-slate-800">{name}</span>
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase ${badgeClass}`}
+                          >
+                            {info.status}
+                          </span>
+                        </div>
+                        {info.detail && (
+                          <p className="mt-1 text-[11px] text-slate-500">{info.detail}</p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-semibold uppercase text-slate-500">
-                Queue &amp; Email Delivery
-              </h2>
-              <ul className="mt-3 space-y-2 text-sm">
-                {Object.entries(systemStatus.submission_counts).map(([key, count]) => (
-                  <li key={`sub-${key}`} className="flex justify-between">
-                    <span className="capitalize text-slate-700">Submissions ({key})</span>
-                    <span className="font-semibold text-slate-900">{count}</span>
-                  </li>
-                ))}
-                {Object.entries(systemStatus.email_counts).map(([key, count]) => (
-                  <li key={`mail-${key}`} className="flex justify-between">
-                    <span className="capitalize text-slate-700">Emails ({key})</span>
-                    <span className="font-semibold text-slate-900">{count}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Accounts by Role
+                </h3>
+                <ul className="mt-3 space-y-2 text-sm">
+                  {Object.entries(systemStatus.user_counts).map(([role, count]) => (
+                    <li
+                      key={role}
+                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"
+                    >
+                      <span className="capitalize text-slate-700">{role}</span>
+                      <span className="text-base font-bold text-slate-900">{count}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Queue &amp; Email Delivery
+                </h3>
+                <ul className="mt-3 space-y-2 text-sm">
+                  {Object.entries(systemStatus.submission_counts).map(([key, count]) => (
+                    <li
+                      key={`sub-${key}`}
+                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"
+                    >
+                      <span className="capitalize text-slate-700">Submissions ({key})</span>
+                      <span className="font-bold text-slate-900">{count}</span>
+                    </li>
+                  ))}
+                  {Object.entries(systemStatus.email_counts).map(([key, count]) => (
+                    <li
+                      key={`mail-${key}`}
+                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"
+                    >
+                      <span className="capitalize text-slate-700">Emails ({key})</span>
+                      <span className="font-bold text-slate-900">{count}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         )}

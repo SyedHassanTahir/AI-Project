@@ -76,22 +76,25 @@ export default function DashboardPage() {
             </>
           ) : (
             <>
-              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Assigned &amp; Available Tests (Phase 4)
+              <Link
+                href="/student/problems"
+                className="block rounded-xl border border-indigo-200 bg-white p-6 shadow-sm transition hover:border-indigo-400"
+              >
+                <h2 className="text-base font-semibold text-indigo-700">
+                  Published Problems Catalog &rarr;
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">
-                  Join timed assessments using your access code and solve problems in the
-                  split-pane Monaco workspace.
+                  Browse published coding problems, review Markdown statements, constraints, public
+                  examples, and starter code templates.
                 </p>
-              </div>
+              </Link>
               <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h2 className="text-base font-semibold text-slate-900">
-                  Submission History &amp; Released Feedback (Phase 4–5)
+                  Timed Tests &amp; Live Judging (Phase 4–5)
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">
-                  Track execution verdicts, time/memory usage, and teacher-released scores and AI
-                  feedback.
+                  Join timed assessments using your access code, run/submit code in the Monaco
+                  workspace, and view teacher-released verdicts and AI feedback.
                 </p>
               </div>
             </>

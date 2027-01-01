@@ -23,16 +23,16 @@ export function Navbar({ user }: NavbarProps) {
 
   return (
     <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
           <Code2 className="h-6 w-6 text-indigo-600" />
           <span>Online Code Judge</span>
         </Link>
 
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex flex-wrap items-center gap-3 text-sm sm:gap-4">
           {user ? (
             <>
-              <span className="hidden text-slate-600 sm:inline">
+              <span className="hidden text-slate-600 lg:inline">
                 {user.full_name} ({user.email})
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium uppercase tracking-wide text-indigo-700">
@@ -45,6 +45,14 @@ export function Navbar({ user }: NavbarProps) {
                   className="font-medium text-slate-700 hover:text-indigo-600"
                 >
                   Problem Bank
+                </Link>
+              )}
+              {user.role === "student" && (
+                <Link
+                  href="/student/problems"
+                  className="font-medium text-slate-700 hover:text-indigo-600"
+                >
+                  Problems
                 </Link>
               )}
               <Link

@@ -61,7 +61,7 @@
 | **Docker Compose & Env Setup** | `RULE-04`, `RULE-09`, `DEVOPS-01..02` | Phase 0 Done | Member A | `docker-compose.yml`, `.env.example`, `.gitignore`, `backend/Dockerfile`, `frontend/Dockerfile` | Multi-stage non-root Dockerfiles created; `web`/`backend`/`frontend` never mount Docker socket. |
 | **Auth, RBAC & Separate Admin Login** | `FR-AUTH-01..05`, `ROLE-*` | Phase 1 Done | Member A / B | `backend/app/services/auth_service.py`, `backend/app/api/routes/auth.py`, `backend/app/core/deps.py`, `frontend/src/app/(login\|register\|verify-email\|forgot-password\|reset-password\|admin/login)` | Argon2id, HttpOnly+CSRF cookies, Redis/in-memory lockout, separate `/admin/login` enforced server-side. |
 | **Admin Panel, Settings & Audit Log** | `ROLE-ADMIN`, `NFR-REL-01..02` | Phase 1 Done | Member A / B | `backend/app/services/admin_service.py`, `backend/app/api/routes/admin.py`, `backend/app/api/routes/health.py`, `frontend/src/app/admin/page.tsx` | User CRUD, CSV bulk student import, platform settings, AuditLog viewer, `/health`, system status. |
-| **Problems, Test Cases & Bank** | `FR-PROB-01..10` | Phase 2 Done | Syed / Ibrahim | `backend/app/models/problem.py`, `backend/alembic/versions/0002_phase2_problems_and_tests.py`, `backend/app/services/comparator.py`, `backend/app/services/problem_service.py`, `backend/app/api/routes/problems.py`, `frontend/src/app/teacher/problems/` | CRUD, Admin caps, 4 comparison modes, safe JSON/CSV/ZIP bulk upload, strict student DTO isolation, publish readiness & `FR-PROB-08` `409` gate. |
+| **Problems, Test Cases & Bank** | `FR-PROB-01..10` | Phase 2 Done + UI Polish | Syed / Ibrahim | `backend/app/models/problem.py`, `backend/app/api/routes/problems.py`, `frontend/src/app/teacher/problems/`, `frontend/src/app/student/problems/`, `frontend/src/components/MarkdownViewer.tsx`, `backend/app/seed_data/ibrahim_problems.json` | CRUD, Admin caps, 4 comparison modes, safe JSON/CSV/ZIP bulk upload, strict student DTO isolation, XSS-safe Markdown viewer, inline test-case edit, `FR-PROB-08` readiness checklist, student problem catalog/detail UI, and Ibrahim's 5 verified problems (6–10). |
 | **Sandboxed Runner & Worker Queue** | `FR-EXEC-01..09`, `FR-PROB-08` | Not Started | Member A | — | No Docker socket in `web`; reference publish gate. |
 | **Timed Tests & Student Solve View** | `FR-SOLVE-01..07` | Not Started | Member A / B | — | Split Monaco view, server timer, autosave, auto-submit, rate limits. |
 | **Integrity Monitoring** | `FR-INT-01..02` | Not Started | Member B | — | Tab switch, focus loss, paste, fullscreen exit + student notice. |
@@ -79,7 +79,7 @@
 - **Database Schema Version:** `0002_phase2_problems_and_tests` (`users`, `user_sessions`, `auth_tokens`, `platform_settings`, `audit_logs`, `email_logs`, `problems`, `problem_starter_codes`, `test_cases`)
 - **API Base Prefix & Auth Scheme:** `/api/v1/auth/*`, `/api/v1/admin/*` (with dedicated `/api/v1/admin/login`), `/api/v1/problems/*` (staff + student-safe `/student/*`), `/health`; HttpOnly `ocj_session` cookie + `ocj_csrf` / `X-CSRF-Token`
 - **Environment Variables:** Defined in `.env.example` (`APP_ENV`, `DATABASE_URL`, `REDIS_URL`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SMTP_*`, `AI_*`, `RUNNER_URL`, `BACKEND_INTERNAL_URL`)
-- **Prompt Versions Active:** `ai_judge_v1.0`, `ai_test_assistant_v1.0` (drafted in `prompts/`)
+- **Prompt Versions Active:** `ai_judge_v1.0` (baseline), `ai_judge_v2.0` (draft in `prompts/ai_judge_v2.md`), `ai_test_assistant_v1.0`
 
 ---
 
@@ -105,6 +105,17 @@ Before beginning Phase 0/1 implementation, both team members should confirm:
 ---
 
 ## 7. Chronological Change Log
+
+### `2027-01-01` (Entry #8) — Ibrahim Wasim (Member B) Independent Deliverables Completed
+- **Summary:** Completed Ibrahim's independent work across Phases 2–6 per `TEAM_DIVISION.md` without blocking on Syed's Phase 3 `runner/` or Phase 4/5 backend APIs:
+  - **Frontend UX & Error Pages:** Added XSS-safe pure-React `MarkdownViewer.tsx`; friendly `403` (`/forbidden`), `404` (`not-found.tsx`), and `500` (`error.tsx`, `global-error.tsx`) pages; Student Published Problem Catalog & Split-Pane Detail preview (`/student/problems`, `/student/problems/[id]`); upgraded Teacher Problem Editor (`MarkdownViewer`, inline test-case edit via `PATCH`, `FR-PROB-08` Publish Readiness Checklist, starter-code filled indicators, `/forbidden` redirect); upgraded Admin System Monitor with manual Refresh, timestamp, and colored health badges; updated `Navbar.tsx` and `dashboard/page.tsx`.
+  - **Problem Bank 5/10 (`TEAM_DIVISION.md` §3.1):** Authored Ibrahim's 5 problems (#6–#10) in `backend/app/seed_data/ibrahim_problems.json` (total 52 cases: each `>=2` public & `>=8` hidden, 4 starter languages, Python & JS reference solutions, covering `ignore_trailing_whitespace`, `exact`, `token`, and `float_tolerance`) + `scripts/verify_ibrahim_problems.mjs`.
+  - **AI Prompts & Evaluation Fixtures:** Added `prompts/ai_judge_v2.md` (draft with dynamic delimiter nonce, language-fairness policy, complexity rubric) and `prompts/evaluation/ai_judge_samples.json` (9 mocked-AI / fairness / injection / invalid-JSON cases).
+  - **Tests & Docs:** Expanded `backend/tests/test_comparator.py` and `backend/tests/test_csv_import_and_email.py` (`TEST-07`), added `backend/tests/test_ibrahim_problem_pack.py` (`TEST-11` partial), scaffolded Playwright E2E (`frontend/playwright.config.ts`, `frontend/e2e/auth-and-problems.spec.ts`, excluded from `tsconfig.json`), drafted Ibrahim's prose sections of `docs/RESPONSIBLE_AI_AND_SECURITY_REPORT.md`, and logged `Log #004` + `FAIL-04` in `docs/AI_USAGE_LOG.md`.
+- **Verification Results Observed:**
+  - `node scripts/verify_ibrahim_problems.mjs`: **52/52 cases passed, 0 failures** after fixing `FAIL-04` (Problem #9 case #9: `403` → `407`).
+  - Frontend `tsc`/`lint`/`build` could not run in sandbox (`frontend/node_modules` absent and no npm registry network access); backend `pytest` could not run in sandbox (`python` Access Denied). Both must be executed locally/CI before merging to `main`.
+- **Next Step:** Commit on branch `feat/ibrahim-deliverables`, run `npm install && npm run lint && npm run build` + `pytest`, and wait for Syed Hassan Tahir (Member A) to land Phase 3 (`runner/` + `worker/`) to wire live reference verification, `TEST-04`, and `TEST-05`.
 
 ### `2026-12-27` (Entry #7) — Phase 2 Implemented & Verified (Problem Bank, Test Cases, 4 Comparison Modes & Bulk Upload)
 - **Summary:** Implemented Phase 2 backend (`Problem`, `ProblemStarterCode`, `TestCase`, Alembic `0002_phase2_problems_and_tests`, 4-mode output comparator, safe JSON/CSV/ZIP bulk uploader with zip-slip/zip-bomb guards, clone/archive/publish readiness gate, strict student DTO isolation) and Next.js Teacher Problem Bank UI (`/teacher/problems` and `/teacher/problems/[id]`).
