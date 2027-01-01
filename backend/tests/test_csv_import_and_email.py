@@ -3,9 +3,11 @@
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings
 from app.models.email_log import EmailLog, EmailStatus
+from app.models.settings import PlatformSettings
 from app.models.user import User
-from app.services.email import FakeEmailTransport
+from app.services.email import EmailService, FakeEmailTransport
 from tests.conftest import login_and_get_csrf
 
 
@@ -63,3 +65,59 @@ def test_email_failure_does_not_block_user_action(
     assert logs[0].status == EmailStatus.FAILED
     assert logs[0].attempts == 3
     assert "Simulated SMTP connection refused" in (logs[0].last_error or "")
+
+
+def test_email_service_templates_and_admin_smtp_disable(
+    db_session: Session,
+    fake_transport: FakeEmailTransport,
+) -> None:
+    """Verify Phase 1 email templates (verify, invite, reset) and SMTP kill-switch (TEST-07)."""
+    settings = Settings(next_public_app_url="http://localhost:3000", app_name="OCJ Test")
+    service = EmailService(fake_transport, settings)
+
+    v_log = service.send_verification_email(
+        db_session,
+        recipient="alice@ocj.example.com",
+        full_name="Alice Student",
+        token="verify-tok-123",
+    )
+    i_log = service.send_welcome_invite_email(
+        db_session,
+        recipient="bob@ocj.example.com",
+        full_name="Bob Teacher",
+        role="teacher",
+        temporary_password="TempPassword99!",
+    )
+    r_log = service.send_password_reset_email(
+        db_session,
+        recipient="alice@ocj.example.com",
+        full_name="Alice Student",
+        token="reset-tok-456",
+    )
+    assert all(log.status == EmailStatus.SENT for log in (v_log, i_log, r_log))
+    assert len(fake_transport.sent_messages) == 3
+
+    verify_msg, invite_msg, reset_msg = fake_transport.sent_messages
+    assert "verify-tok-123" in verify_msg.body
+    assert "/verify-email?token=verify-tok-123" in verify_msg.body
+    assert "teacher" in invite_msg.body
+    assert "TempPassword99!" in invite_msg.body
+    assert "/reset-password?token=reset-tok-456" in reset_msg.body
+
+    platform = db_session.get(PlatformSettings, 1)
+    if platform is None:
+        platform = PlatformSettings(id=1, smtp_enabled=False)
+        db_session.add(platform)
+    else:
+        platform.smtp_enabled = False
+    db_session.commit()
+
+    disabled_log = service.send_verification_email(
+        db_session,
+        recipient="muted@ocj.example.com",
+        full_name="Muted User",
+        token="ignored-tok",
+    )
+    assert disabled_log.status == EmailStatus.FAILED
+    assert "disabled" in (disabled_log.last_error or "").lower()
+    assert len(fake_transport.sent_messages) == 3

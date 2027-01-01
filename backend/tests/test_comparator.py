@@ -37,3 +37,14 @@ def test_float_tolerance_mode() -> None:
     assert compare_outputs("nan", "nan", mode, epsilon=1e-6).passed is False
     assert compare_outputs("inf", "inf", mode, epsilon=1e-6).passed is True
     assert compare_outputs("-inf", "inf", mode, epsilon=1e-6).passed is False
+    assert compare_outputs("-0.0", "0.0", mode, epsilon=1e-6).passed is True
+    assert compare_outputs("1e-7", "0.0", mode, epsilon=1e-6).passed is True
+    assert compare_outputs("1.4142135624", "1.4142135", mode, epsilon=1e-6).passed is True
+
+
+def test_edge_cases_empty_and_multiline_modes() -> None:
+    assert compare_outputs("", "", ComparisonMode.EXACT).passed is True
+    assert compare_outputs("", "\n\n", ComparisonMode.IGNORE_TRAILING_WHITESPACE).passed is True
+    assert compare_outputs("   \n\t ", "", ComparisonMode.TOKEN).passed is True
+    assert compare_outputs("a  b", "a b", ComparisonMode.IGNORE_TRAILING_WHITESPACE).passed is False
+    assert compare_outputs("a\r\nb\r\n", "a\nb\n", ComparisonMode.TOKEN).passed is True

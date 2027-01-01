@@ -135,3 +135,39 @@ export interface BulkUploadResult {
   errors: { item: string; reason: string }[];
 }
 
+export interface TestCasePublic {
+  id: string;
+  input_data: string;
+  expected_output: string;
+  order_index: number;
+}
+
+export interface ProblemStudentSummary {
+  id: string;
+  title: string;
+  slug: string;
+  difficulty: ProblemDifficulty;
+  tags: string[];
+  time_limit_ms: number;
+  memory_limit_kb: number;
+  max_marks: number;
+}
+
+export interface ProblemStudentRead {
+  id: string;
+  title: string;
+  slug: string;
+  statement_md: string;
+  input_format: string;
+  output_format: string;
+  constraints: string;
+  difficulty: ProblemDifficulty;
+  tags: string[];
+  time_limit_ms: number;
+  memory_limit_kb: number;
+  max_marks: number;
+  comparison_mode: ComparisonMode;
+  starter_codes: StarterCodeItem[];
+  public_test_cases: TestCasePublic[];
+}
+

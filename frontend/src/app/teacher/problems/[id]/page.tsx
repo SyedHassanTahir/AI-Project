@@ -3,18 +3,23 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
+  AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  Circle,
   Code2,
   Eye,
   FileCode2,
   FlaskConical,
   Lock,
+  Pencil,
   Save,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { MarkdownViewer } from "@/components/MarkdownViewer";
 import { Navbar } from "@/components/Navbar";
 import { ApiError, apiFetch } from "@/lib/api";
 import type {
@@ -77,6 +82,12 @@ export default function TeacherProblemEditorPage() {
   const [bulkFile, setBulkFile] = useState<File | null>(null);
   const [bulkResult, setBulkResult] = useState<BulkUploadResult | null>(null);
 
+  // Inline edit test case state
+  const [editingCaseId, setEditingCaseId] = useState<string | null>(null);
+  const [editPublic, setEditPublic] = useState(false);
+  const [editInput, setEditInput] = useState("");
+  const [editExpected, setEditExpected] = useState("");
+  const [editWeight, setEditWeight] = useState(1);
   // Reference verification state
   const [verifying, setVerifying] = useState(false);
   const [verifySummary, setVerifySummary] = useState<{
@@ -130,7 +141,7 @@ export default function TeacherProblemEditorPage() {
     apiFetch<UserPublic>("/api/v1/auth/me")
       .then(async (me) => {
         if (me.role !== "teacher" && me.role !== "admin") {
-          router.replace("/dashboard");
+          router.replace("/forbidden");
           return;
         }
         setUser(me);
@@ -266,10 +277,45 @@ export default function TeacherProblemEditorPage() {
       await apiFetch(`/api/v1/problems/${problemId}/test-cases/${caseId}`, {
         method: "DELETE",
       });
+      if (editingCaseId === caseId) setEditingCaseId(null);
       setNotice("Test case deleted.");
       await loadProblem();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to delete test case.");
+    }
+  }
+
+  function startEditTestCase(tc: TestCaseStaff) {
+    setEditingCaseId(tc.id);
+    setEditPublic(tc.is_public);
+    setEditInput(tc.input_data);
+    setEditExpected(tc.expected_output);
+    setEditWeight(tc.weight);
+  }
+
+  async function handleUpdateTestCase(e: FormEvent) {
+    e.preventDefault();
+    if (!editingCaseId) return;
+    setError(null);
+    setNotice(null);
+    try {
+      await apiFetch<TestCaseStaff>(
+        `/api/v1/problems/${problemId}/test-cases/${editingCaseId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            is_public: editPublic,
+            input_data: editInput,
+            expected_output: editExpected,
+            weight: editWeight,
+          }),
+        }
+      );
+      setEditingCaseId(null);
+      setNotice("Test case updated. Reference verification status reset until re-verified.");
+      await loadProblem();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to update test case.");
     }
   }
 
@@ -308,6 +354,17 @@ export default function TeacherProblemEditorPage() {
 
   const publicCases = problem.test_cases.filter((tc) => tc.is_public);
   const hiddenCases = problem.test_cases.filter((tc) => !tc.is_public);
+  const readinessChecks = [
+    { label: "Markdown statement written", ok: Boolean(statementMd.trim()) },
+    { label: `Public examples (${publicCases.length}/2 min)`, ok: publicCases.length >= 2 },
+    { label: `Hidden test cases (${hiddenCases.length}/8 min)`, ok: hiddenCases.length >= 8 },
+    { label: "Reference solution saved", ok: Boolean(refCode.trim()) },
+    {
+      label: "Reference solution verified by runner (FR-PROB-08)",
+      ok: problem.reference_verified,
+      note: problem.reference_verified ? undefined : "Requires Phase 3 sandboxed runner",
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -427,6 +484,44 @@ export default function TeacherProblemEditorPage() {
             </ul>
           </div>
         )}
+
+        {/* FR-PROB-08 Publish Readiness Gate Checklist */}
+        <section className="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+              Publish Readiness Checklist (FR-PROB-08)
+            </h2>
+            <span className="text-xs text-slate-500">
+              {readinessChecks.filter((c) => c.ok).length}/{readinessChecks.length} checks passed
+            </span>
+          </div>
+          <ul className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            {readinessChecks.map((check) => (
+              <li
+                key={check.label}
+                className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-xs ${
+                  check.ok
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-amber-200 bg-amber-50/70 text-amber-900"
+                }`}
+              >
+                {check.ok ? (
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                ) : check.note ? (
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                ) : (
+                  <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                )}
+                <span>
+                  <span className="block font-medium leading-tight">{check.label}</span>
+                  {check.note && (
+                    <span className="mt-0.5 block text-[10px] text-amber-700">{check.note}</span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {activeTab === "details" && (
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -577,10 +672,10 @@ export default function TeacherProblemEditorPage() {
               </div>
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <p className="text-xs font-semibold uppercase text-slate-500">
-                  Safe Statement Preview
+                  Safe Markdown Preview (XSS-Protected)
                 </p>
-                <div className="mt-2 whitespace-pre-wrap text-sm text-slate-800">
-                  {statementMd || "Nothing to preview yet."}
+                <div className="mt-2 max-h-72 overflow-y-auto">
+                  <MarkdownViewer content={statementMd} />
                 </div>
               </div>
               <div>
@@ -619,20 +714,32 @@ export default function TeacherProblemEditorPage() {
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
               <h2 className="text-base font-semibold text-slate-900">Starter Code per Language</h2>
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {LANGUAGES.map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => setSelectedLang(lang)}
-                    className={`rounded px-2.5 py-1 text-xs font-semibold uppercase ${
-                      selectedLang === lang
-                        ? "bg-indigo-600 text-white"
-                        : "border border-slate-300 text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    {lang}
-                  </button>
-                ))}
+                {LANGUAGES.map((lang) => {
+                  const hasCode = Boolean((starterMap[lang] || "").trim());
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => setSelectedLang(lang)}
+                      className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold uppercase ${
+                        selectedLang === lang
+                          ? "bg-indigo-600 text-white"
+                          : "border border-slate-300 text-slate-700 hover:bg-slate-100"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          hasCode
+                            ? selectedLang === lang
+                              ? "bg-emerald-300"
+                              : "bg-emerald-500"
+                            : "bg-slate-300"
+                        }`}
+                      />
+                      {lang}
+                    </button>
+                  );
+                })}
               </div>
               <textarea
                 rows={12}
@@ -770,6 +877,76 @@ export default function TeacherProblemEditorPage() {
             </div>
 
             <div className="space-y-6 lg:col-span-2">
+              {editingCaseId && (
+                <form
+                  onSubmit={handleUpdateTestCase}
+                  className="rounded-xl border border-indigo-300 bg-indigo-50/40 p-5 shadow-sm space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-indigo-900">
+                      Edit Test Case
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setEditingCaseId(null)}
+                      className="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      Cancel
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <label className="flex items-center gap-2 text-xs font-medium text-slate-800">
+                      <input
+                        type="checkbox"
+                        checked={editPublic}
+                        onChange={(e) => setEditPublic(e.target.checked)}
+                      />
+                      Public example (visible to students)
+                    </label>
+                    <label className="flex items-center gap-2 text-xs font-medium text-slate-800">
+                      Weight
+                      <input
+                        type="number"
+                        min={0.1}
+                        step="0.5"
+                        value={editWeight}
+                        onChange={(e) => setEditWeight(Number(e.target.value))}
+                        className="w-24 rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                      />
+                    </label>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700">Input (stdin)</label>
+                      <textarea
+                        rows={4}
+                        value={editInput}
+                        onChange={(e) => setEditInput(e.target.value)}
+                        className="mt-1 w-full rounded border border-slate-300 bg-white p-2 font-mono text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700">
+                        Expected Output (stdout)
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={editExpected}
+                        onChange={(e) => setEditExpected(e.target.value)}
+                        className="mt-1 w-full rounded border border-slate-300 bg-white p-2 font-mono text-xs"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                  >
+                    Save Test Case Changes
+                  </button>
+                </form>
+              )}
+
               <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
                   <Eye className="h-4 w-4 text-emerald-600" />
@@ -781,18 +958,28 @@ export default function TeacherProblemEditorPage() {
                   ) : (
                     publicCases.map((tc, i) => (
                       <div key={tc.id} className="rounded-lg border border-slate-200 p-3 text-xs">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold text-slate-800">
                             Public #{i + 1} (weight: {tc.weight})
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteTestCase(tc.id)}
-                            className="inline-flex items-center gap-1 text-red-600 hover:underline"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Remove
-                          </button>
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => startEditTestCase(tc)}
+                              className="inline-flex items-center gap-1 text-indigo-600 hover:underline"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteTestCase(tc.id)}
+                              className="inline-flex items-center gap-1 text-red-600 hover:underline"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Remove
+                            </button>
+                          </div>
                         </div>
                         <div className="mt-2 grid gap-2 sm:grid-cols-2">
                           <pre className="overflow-x-auto rounded bg-slate-100 p-2">
@@ -819,18 +1006,28 @@ export default function TeacherProblemEditorPage() {
                   ) : (
                     hiddenCases.map((tc, i) => (
                       <div key={tc.id} className="rounded-lg border border-slate-200 p-3 text-xs">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold text-slate-800">
                             Hidden #{i + 1} (weight: {tc.weight})
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteTestCase(tc.id)}
-                            className="inline-flex items-center gap-1 text-red-600 hover:underline"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Remove
-                          </button>
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => startEditTestCase(tc)}
+                              className="inline-flex items-center gap-1 text-indigo-600 hover:underline"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteTestCase(tc.id)}
+                              className="inline-flex items-center gap-1 text-red-600 hover:underline"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Remove
+                            </button>
+                          </div>
                         </div>
                         <div className="mt-2 grid gap-2 sm:grid-cols-2">
                           <pre className="overflow-x-auto rounded bg-slate-900 p-2 text-slate-100">

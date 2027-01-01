@@ -80,6 +80,18 @@ export default function DashboardPage() {
           ) : (
             <>
               <Link
+                href="/student/problems"
+                className="block rounded-xl border border-indigo-200 bg-white p-6 shadow-sm transition hover:border-indigo-400"
+              >
+                <h2 className="text-base font-semibold text-indigo-700">
+                  Published Problems Catalog &rarr;
+                </h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  Browse published coding problems, review Markdown statements, constraints, public
+                  examples, and starter code templates.
+                </p>
+              </Link>
+              <Link
                 href="/tests"
                 className="block rounded-xl border border-indigo-200 bg-white p-6 shadow-sm transition hover:border-indigo-400"
               >
@@ -87,19 +99,10 @@ export default function DashboardPage() {
                   Assigned &amp; Available Tests &rarr;
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">
-                  Join timed assessments using your access code and solve problems in the
-                  split-pane workspace with live verdicts.
+                  Join timed assessments using your access code, run/submit code in the split-pane
+                  workspace, and view teacher-released verdicts and AI feedback.
                 </p>
               </Link>
-              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Submission History &amp; Released Feedback (Phase 4–5)
-                </h2>
-                <p className="mt-2 text-sm text-slate-600">
-                  Track execution verdicts, time/memory usage, and teacher-released scores and AI
-                  feedback.
-                </p>
-              </div>
             </>
           )}
         </div>
@@ -107,4 +110,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
