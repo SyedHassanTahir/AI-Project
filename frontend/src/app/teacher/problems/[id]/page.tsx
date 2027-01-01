@@ -88,6 +88,22 @@ export default function TeacherProblemEditorPage() {
   const [editInput, setEditInput] = useState("");
   const [editExpected, setEditExpected] = useState("");
   const [editWeight, setEditWeight] = useState(1);
+  // Reference verification state
+  const [verifying, setVerifying] = useState(false);
+  const [verifySummary, setVerifySummary] = useState<{
+    verified: boolean;
+    overall_verdict: string;
+    passed_count: number;
+    total_count: number;
+    cases: {
+      test_case_id: string;
+      order_index: number;
+      is_public: boolean;
+      verdict: string;
+      time_ms: number;
+      reason: string | null;
+    }[];
+  } | null>(null);
 
   const hydrate = useCallback((p: ProblemStaffRead) => {
     setProblem(p);
@@ -176,6 +192,43 @@ export default function TeacherProblemEditorPage() {
       setError(err instanceof ApiError ? err.message : "Failed to save problem.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleVerifyReference() {
+    setVerifying(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await apiFetch<{
+        verified: boolean;
+        overall_verdict: string;
+        passed_count: number;
+        total_count: number;
+        cases: {
+          test_case_id: string;
+          order_index: number;
+          is_public: boolean;
+          verdict: string;
+          time_ms: number;
+          reason: string | null;
+        }[];
+      }>(`/api/v1/problems/${problemId}/verify-reference`, { method: "POST" });
+      setVerifySummary(res);
+      if (res.verified) {
+        setNotice(
+          `Reference solution verified: ${res.passed_count}/${res.total_count} cases Accepted.`
+        );
+      } else {
+        setError(
+          `Verification failed (${res.overall_verdict}): ${res.passed_count}/${res.total_count} passed.`
+        );
+      }
+      await loadProblem();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Verification request failed.");
+    } finally {
+      setVerifying(false);
     }
   }
 
@@ -355,6 +408,15 @@ export default function TeacherProblemEditorPage() {
             </button>
             <button
               type="button"
+              onClick={handleVerifyReference}
+              disabled={verifying}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50"
+            >
+              <FlaskConical className="h-4 w-4" />
+              {verifying ? "Verifying..." : "Verify Reference"}
+            </button>
+            <button
+              type="button"
               onClick={handlePublish}
               className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
             >
@@ -396,6 +458,30 @@ export default function TeacherProblemEditorPage() {
         {notice && (
           <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
             {notice}
+          </div>
+        )}
+        {verifySummary && (
+          <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4 text-xs shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-slate-900">
+                Reference Verification: {verifySummary.overall_verdict} ({verifySummary.passed_count}/
+                {verifySummary.total_count})
+              </span>
+            </div>
+            <ul className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-4">
+              {verifySummary.cases.map((c) => (
+                <li
+                  key={c.test_case_id}
+                  className={`rounded px-2 py-1 ${
+                    c.verdict === "Accepted"
+                      ? "bg-emerald-50 text-emerald-800"
+                      : "bg-red-50 text-red-700"
+                  }`}
+                >
+                  #{c.order_index + 1} ({c.is_public ? "pub" : "hid"}): {c.verdict} ({c.time_ms}ms)
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

@@ -37,6 +37,46 @@ services:
       - "1025:1025"
       - "8025:8025"
 
+  runner:
+    build:
+      context: ./runner
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    # Security invariant (FR-EXEC-07): ONLY this minimal isolated service mounts docker.sock.
+    # Neither `backend`, `frontend`, nor `worker` ever has access to the Docker socket.
+    # Residual risk mitigation documented in docs/RESPONSIBLE_AI_AND_SECURITY_REPORT.md.
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    expose:
+      - "9000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/health', timeout=5)"
+        ]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+      start_period: 10s
+
+  worker:
+    build:
+      context: ./worker
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      RUNNER_URL: http://runner:9000
+    depends_on:
+      redis:
+        condition: service_healthy
+      runner:
+        condition: service_started
+    # Security invariant (FR-EXEC-07): worker NEVER mounts /var/run/docker.sock
+
   backend:
     build:
       context: ./backend
@@ -50,8 +90,7 @@ services:
       SMTP_HOST: ${SMTP_HOST:-mailpit}
       SMTP_PORT: ${SMTP_PORT:-1025}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
-      # Phase 3 will add the `runner` service and set RUNNER_URL=http://runner:9000
-      RUNNER_URL: ""
+      RUNNER_URL: http://runner:9000
     ports:
       - "8000:8000"
     depends_on:
@@ -60,6 +99,8 @@ services:
       redis:
         condition: service_healthy
       mailpit:
+        condition: service_started
+      runner:
         condition: service_started
     # Security invariant (FR-EXEC-07): backend NEVER mounts /var/run/docker.sock
     healthcheck:
@@ -105,7 +146,30 @@ services:
       retries: 5
       start_period: 10s
 
+  sandbox-python:
+    build:
+      context: ./runner/images/python
+    image: ocj-sandbox-python:latest
+    profiles: ["sandboxes"]
+
+  sandbox-cpp:
+    build:
+      context: ./runner/images/cpp
+    image: ocj-sandbox-cpp:latest
+    profiles: ["sandboxes"]
+
+  sandbox-java:
+    build:
+      context: ./runner/images/java
+    image: ocj-sandbox-java:latest
+    profiles: ["sandboxes"]
+
+  sandbox-node:
+    build:
+      context: ./runner/images/node
+    image: ocj-sandbox-node:latest
+    profiles: ["sandboxes"]
+
 volumes:
   pgdata:
   redisdata:
-
