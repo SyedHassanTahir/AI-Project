@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import admin, auth, health, problems
+from app.api.routes import admin, auth, health, problems, solve, tests
 from app.core.config import get_settings
 from app.core.logging import configure_logging, request_id_ctx
 
@@ -66,6 +66,8 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(admin.router)
     app.include_router(problems.router)
+    app.include_router(tests.router)
+    app.include_router(solve.router)
     return app
 
 

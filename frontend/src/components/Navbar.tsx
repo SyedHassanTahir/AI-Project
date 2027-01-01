@@ -40,11 +40,27 @@ export function Navbar({ user }: NavbarProps) {
                 {user.role}
               </span>
               {(user.role === "teacher" || user.role === "admin") && (
+                <>
+                  <Link
+                    href="/teacher/problems"
+                    className="font-medium text-slate-700 hover:text-indigo-600"
+                  >
+                    Problem Bank
+                  </Link>
+                  <Link
+                    href="/teacher/tests"
+                    className="font-medium text-slate-700 hover:text-indigo-600"
+                  >
+                    Tests
+                  </Link>
+                </>
+              )}
+              {user.role === "student" && (
                 <Link
-                  href="/teacher/problems"
+                  href="/tests"
                   className="font-medium text-slate-700 hover:text-indigo-600"
                 >
-                  Problem Bank
+                  My Tests
                 </Link>
               )}
               <Link

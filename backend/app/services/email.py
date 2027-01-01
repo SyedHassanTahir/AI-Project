@@ -204,3 +204,60 @@ class EmailService:
             subject=f"[{self._settings.app_name}] Password reset instructions",
             body=body,
         )
+
+    def send_test_assigned_email(
+        self, db: Session, *, recipient: str, full_name: str, test_title: str, test_id: str
+    ) -> EmailLog:
+        url = f"{self._settings.next_public_app_url}/tests/{test_id}"
+        body = (
+            f"Hello {full_name},\n\n"
+            f"You have been assigned to the test '{test_title}' on {self._settings.app_name}.\n"
+            f"Open your test lobby at: {url}\n"
+        )
+        return self.dispatch(
+            db,
+            recipient=recipient,
+            email_type="test_assigned",
+            subject=f"[{self._settings.app_name}] Test assigned: {test_title}",
+            body=body,
+        )
+
+    def send_submission_received_email(
+        self,
+        db: Session,
+        *,
+        recipient: str,
+        full_name: str,
+        problem_title: str,
+        submission_id: str,
+        verdict: str,
+    ) -> EmailLog:
+        body = (
+            f"Hello {full_name},\n\n"
+            f"Your submission ({submission_id}) for '{problem_title}' was received.\n"
+            f"Execution verdict: {verdict}\n"
+        )
+        return self.dispatch(
+            db,
+            recipient=recipient,
+            email_type="submission_received",
+            subject=f"[{self._settings.app_name}] Submission received: {problem_title}",
+            body=body,
+        )
+
+    def send_results_released_email(
+        self, db: Session, *, recipient: str, full_name: str, test_title: str, test_id: str
+    ) -> EmailLog:
+        url = f"{self._settings.next_public_app_url}/tests/{test_id}"
+        body = (
+            f"Hello {full_name},\n\n"
+            f"Results for '{test_title}' have been released.\n"
+            f"View your scores and feedback at: {url}\n"
+        )
+        return self.dispatch(
+            db,
+            recipient=recipient,
+            email_type="results_released",
+            subject=f"[{self._settings.app_name}] Results released: {test_title}",
+            body=body,
+        )

@@ -14,6 +14,7 @@ from app.core.security import hash_token, verify_csrf_token
 from app.db.base import utc_now
 from app.db.session import get_db
 from app.models.user import User, UserRole, UserSession
+from app.services.ai_service import LLMClient, MockLLMProvider
 from app.services.email import EmailService, FakeEmailTransport, SMTPTransport
 from app.services.execution import HttpRunnerClient, RunnerClient
 
@@ -46,6 +47,11 @@ def get_email_service(settings: Settings = Depends(get_settings)) -> EmailServic
 def get_runner_client(settings: Settings = Depends(get_settings)) -> RunnerClient:
     """Return HTTP client for the isolated sandboxed runner microservice."""
     return HttpRunnerClient(settings=settings)
+
+
+def get_llm_client(settings: Settings = Depends(get_settings)) -> LLMClient:
+    """Return LLM client (MockLLMProvider by default so tests/demos never need API keys)."""
+    return MockLLMProvider(model_name=settings.ai_model or "mock-judge-v1")
 
 
 def get_client_ip(request: Request) -> str | None:

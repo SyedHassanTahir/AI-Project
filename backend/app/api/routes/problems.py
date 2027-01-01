@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.deps import (
     get_client_ip,
     get_current_user,
+    get_llm_client,
     get_runner_client,
     require_staff,
     verify_csrf,
@@ -26,7 +27,8 @@ from app.schemas.problem import (
     TestCaseStaffRead,
     TestCaseUpdate,
 )
-from app.services import execution, problem_service
+from app.services import ai_service, execution, problem_service
+from app.services.ai_service import LLMClient
 from app.services.execution import RunnerClient
 
 router = APIRouter(prefix="/api/v1/problems", tags=["problems"])
@@ -177,6 +179,34 @@ def verify_reference(
         actor=staff,
         ip_address=get_client_ip(request),
     )
+
+
+@router.post("/{problem_id}/ai-test-assistant/propose")
+def propose_ai_test_cases(
+    problem_id: str,
+    count: int = Query(default=3, ge=1, le=10),
+    _staff: User = Depends(require_staff),
+    _csrf: object = Depends(verify_csrf),
+    db: Session = Depends(get_db),
+    llm_client: LLMClient = Depends(get_llm_client),
+    runner_client: RunnerClient = Depends(get_runner_client),
+) -> dict[str, object]:
+    """Propose candidate edge-case inputs; expected outputs come from reference solution."""
+    problem = problem_service.get_problem_staff(db, problem_id)
+    if not problem.reference_solution_code.strip():
+        from fastapi import HTTPException
+
+        raise HTTPException(
+            status_code=400,
+            detail="Add a reference solution before using the AI Test Case Assistant.",
+        )
+    proposals = ai_service.propose_edge_case_tests(
+        problem=problem,
+        llm_client=llm_client,
+        runner_client=runner_client,
+        requested_count=count,
+    )
+    return {"proposed_cases": proposals}
 
 
 @router.post("/{problem_id}/publish", response_model=ProblemStaffRead)

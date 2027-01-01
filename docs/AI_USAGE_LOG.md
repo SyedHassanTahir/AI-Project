@@ -26,6 +26,33 @@
 
 ---
 
+### Log #007 — 2026-12-31
+- **Team Member:** Team (Phase 7 Testing & Security)
+- **AI Tool & Model:** Antigravity Coding Assistant
+- **Task:** Build Phase 7 hidden-test leak sweep, SQLi/XSS & server-clock/cap tests, configurable 10/50/100-VU load simulator, and live Docker ZAP/simulation runbook.
+- **Prompt Summary:** Do next phase (Phase 7).
+- **Output Summary:** Added `backend/tests/test_security_and_leaks.py`, `scripts/simulate_load.py`, and `docs/PHASE7_SECURITY_AND_SIMULATION_RUNBOOK.md`.
+- **What Was Wrong or Missing:** Initial test draft and `simulate_load.py` assumed `/api/v1/problems/student`, `/api/v1/solve/tests/join`, and HTTP `200` on submit (actual routes are `/api/v1/problems/student/catalog`, `/api/v1/solve/tests/{test_id}/join`, and `201 Created`).
+- **What We Changed:** Aligned both `test_security_and_leaks.py` and `simulate_load.py` with the actual route contracts, added `/join` before asserting `remaining_seconds` against `duration_minutes`, and verified `py_compile`, `ruff`, and `pytest tests/test_security_and_leaks.py -vv` (`3/3 passed`).
+
+### Log #006 — 2026-12-31
+- **Team Member:** Team (Phase 6 Build)
+- **AI Tool & Model:** Antigravity Coding Assistant
+- **Task:** Implement Phase 6 complete idempotent demo seeder (`10` problems × `10` tests × `4` starter codes, `1` ready test `DEMO2026`, `5` varied sample submissions), friendly Next.js error pages (`404`/`500`/`global-error`), and full `TEST-07` + `TEST-11` verification tests.
+- **Prompt Summary:** Do next phase (Phase 6).
+- **Output Summary:** Added `backend/app/seed_data.py`, extended `backend/app/seed.py`, created `frontend/src/app/{not-found,error,global-error}.tsx`, expanded `backend/tests/test_seeder.py`, and added `backend/tests/test_email_templates.py`.
+- **What Was Wrong or Missing:** Initial draft of `test_email_templates.py` used assumed helper names (`send_invitation_email`) and kwargs, and `test_seeder.py` imported `compare_output` (singular) instead of `compare_outputs` (plural). Also 5 `E501` line-length wraps in `seed_data.py`.
+- **What We Changed:** Checked exact signatures in `email.py` and `comparator.py`, corrected both test files and wrapped `seed_data.py` lines, then verified `ruff` (`All checks passed!`), `pytest` (`30/30 passed`, `88.35%` cov, `100/100` reference test cases passed), and frontend `tsc`/`eslint`/`next build` across all 16 routes.
+
+### Log #005 — 2026-12-31
+- **Team Member:** Team (Phase 4 & 5 Build)
+- **AI Tool & Model:** Antigravity Coding Assistant
+- **Task:** Complete and verify Phase 4 (Timed Tests, Student Solve View, Autosave/Auto-Submit, Integrity Monitoring) and Phase 5 (AI Judge, AI Test Case Assistant, Hybrid Scoring, Overrides, Analytics, 6/6 Email Helpers).
+- **Prompt Summary:** Complete Phase 4 and Phase 5.
+- **Output Summary:** Added `assessment.py` models & Alembic `0003_phase4_5_tests_sub_ai`, `scoring.py`, `ai_service.py` (using `MockLLMProvider`, strict Pydantic validation, retry+fallback, prompt-injection delimiters, zero PII/hidden-test leakage, reference-solution-derived expected outputs), `/api/v1/tests/*` & `/api/v1/solve/*` routes, `POST /api/v1/problems/{id}/ai-test-assistant/propose`, remaining 3 email helpers (`test assigned`, `submission received`, `results released`), Next.js Teacher Tests & Student Solve View UI (`/teacher/tests`, `/teacher/tests/[id]`, `/tests`, `/tests/[id]`), and 4 new backend tests (`27/27` total passing, `87.98%` line coverage).
+- **What Was Wrong or Missing:** Initial lint pass reported 8 `ruff` issues (3 `I001` import ordering issues and 5 `E501` lines over 100 chars) in `solve.py`, `tests.py`, `models/__init__.py`, `scoring.py`, and `test_tests_and_solve_flow.py`.
+- **What We Changed:** Auto-sorted imports via `ruff check --fix`, wrapped the 5 long lines cleanly, and verified `ruff` (`All checks passed!`), `alembic upgrade head` (`0001 -> 0002 -> 0003`), `pytest --cov=app --cov-fail-under=70` (`27/27 passed`, `87.98%` coverage), and frontend `tsc`/`eslint`/`next build` across all 16 routes.
+
 ### Log #004 — 2026-12-27
 - **Team Member:** Team (Phase 3 Build)
 - **AI Tool & Model:** Antigravity Coding Assistant

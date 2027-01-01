@@ -43,6 +43,11 @@ class Settings(BaseSettings):
     runner_url: str = "http://runner:9000"
     next_public_app_url: str = "http://localhost:3000"
 
+    ai_provider: str = "mock"  # "mock" | "gemini" | "openai" | "groq" | "ollama"
+    ai_api_key: str = ""
+    ai_model: str = "mock-judge-v1"
+    max_runs_per_minute: int = 15
+
     @field_validator("cors_origins")
     @classmethod
     def _strip_cors(cls, value: str) -> str:

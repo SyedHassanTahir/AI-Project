@@ -64,27 +64,33 @@ export default function DashboardPage() {
                   ZIP/JSON/CSV uploads, and comparison modes.
                 </p>
               </Link>
-              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Timed Tests, Grading &amp; AI Review (Phase 4–5)
+              <Link
+                href="/teacher/tests"
+                className="block rounded-xl border border-indigo-200 bg-white p-6 shadow-sm transition hover:border-indigo-400"
+              >
+                <h2 className="text-base font-semibold text-indigo-700">
+                  Timed Tests, Grading &amp; AI Review &rarr;
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">
                   Schedule tests with access codes, inspect unsubmitted drafts, review AI Judge
                   assessments, override marks, and release results.
                 </p>
-              </div>
+              </Link>
             </>
           ) : (
             <>
-              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Assigned &amp; Available Tests (Phase 4)
+              <Link
+                href="/tests"
+                className="block rounded-xl border border-indigo-200 bg-white p-6 shadow-sm transition hover:border-indigo-400"
+              >
+                <h2 className="text-base font-semibold text-indigo-700">
+                  Assigned &amp; Available Tests &rarr;
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">
                   Join timed assessments using your access code and solve problems in the
-                  split-pane Monaco workspace.
+                  split-pane workspace with live verdicts.
                 </p>
-              </div>
+              </Link>
               <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h2 className="text-base font-semibold text-slate-900">
                   Submission History &amp; Released Feedback (Phase 4–5)
